@@ -20,6 +20,14 @@ the before/after values, from which IP, when. Writing log lines by hand in every
 - The write runs in the same transaction as the change when the event is emitted inside one, so a rolled-back change
   leaves no log row.
 
+## Amendment (2026-12-14, M3)
+
+Built without `@nestjs/event-emitter`: services call `AuditService.record(input, tx)` inside the transaction of the
+change, and the request context (AsyncLocalStorage, `src/common/request-context.ts`) supplies the actor, the
+impersonator, the IP and the User-Agent. The row keeps `before` and `after` (only the safe fields of the record); the
+API computes the field diff when reading (`diffRecords` in `packages/schemas`). One call per change is as easy to
+review as one event type, and the transaction rule holds without a listener.
+
 ## Consequences
 
 - A new action needs one event type; the listener and the diff are shared.

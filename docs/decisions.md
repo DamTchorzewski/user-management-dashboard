@@ -5,15 +5,16 @@ roadmap is in [plan.md](plan.md).
 
 ## Architecture decision records
 
-| #                                                          | Decision                                                        | Status   |
-| ---------------------------------------------------------- | --------------------------------------------------------------- | -------- |
-| [0001](adr/0001-pnpm-monorepo-nestjs-and-react.md)         | pnpm monorepo with a NestJS API and a React web app             | accepted |
-| [0002](adr/0002-zod-contracts-shared-package.md)           | One Zod schema per contract, shared by API, OpenAPI and web     | accepted |
-| [0003](adr/0003-postgresql-with-drizzle.md)                | PostgreSQL with Drizzle ORM, migrations applied on start        | accepted |
-| [0004](adr/0004-jwt-access-and-rotating-refresh-tokens.md) | Short JWT access tokens and rotating refresh tokens in a cookie | accepted |
-| [0005](adr/0005-rbac-with-casl.md)                         | Role-based permissions with CASL, shared by API guard and UI    | accepted |
-| [0006](adr/0006-audit-log-from-domain-events.md)           | Audit log written from domain events into `audit_logs`          | accepted |
-| [0007](adr/0007-one-image-and-compose.md)                  | One Docker image for API and web, run with docker compose       | accepted |
+| #                                                          | Decision                                                        | Status             |
+| ---------------------------------------------------------- | --------------------------------------------------------------- | ------------------ |
+| [0001](adr/0001-pnpm-monorepo-nestjs-and-react.md)         | pnpm monorepo with a NestJS API and a React web app             | accepted           |
+| [0002](adr/0002-zod-contracts-shared-package.md)           | One Zod schema per contract, shared by API, OpenAPI and web     | accepted           |
+| [0003](adr/0003-postgresql-with-drizzle.md)                | PostgreSQL with Drizzle ORM, migrations applied on start        | accepted           |
+| [0004](adr/0004-jwt-access-and-rotating-refresh-tokens.md) | Short JWT access tokens and rotating refresh tokens in a cookie | accepted           |
+| [0005](adr/0005-rbac-with-casl.md)                         | Role-based permissions with CASL, shared by API guard and UI    | superseded by 0008 |
+| [0006](adr/0006-audit-log-from-domain-events.md)           | Audit log written from domain events into `audit_logs`          | accepted           |
+| [0007](adr/0007-one-image-and-compose.md)                  | One Docker image for API and web, run with docker compose       | accepted           |
+| [0008](adr/0008-permissions-and-custom-roles.md)           | Permissions and custom roles stored in the database             | accepted           |
 
 ## Other decisions
 
@@ -27,3 +28,4 @@ roadmap is in [plan.md](plan.md).
 | 2026-12-14 | `minimumReleaseAge: 0` in pnpm, as in the other products: Dependabot's 7-day cooldown already delays updates.        |
 | 2026-12-14 | No `weekly.yml`: there is no hosted instance to check; images reach GHCR only from a version tag.                    |
 | 2026-12-14 | e2e serves the web app on :4195 (not Vite's 4173) so it never reuses another project's preview server.               |
+| 2026-12-14 | The initial migration was regenerated for M2/M3 (roles table, statuses): no release or install had the M1 schema.    |
