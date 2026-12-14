@@ -15,8 +15,8 @@ test("the theme switch toggles dark mode and remembers it", async ({ page }) => 
 
 test("nothing animates with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/api/health", () => {
-    // never answers: the spinner stays on screen
+  await page.route("**/api/auth/refresh", () => {
+    // never answers: the session spinner stays on screen
   });
   await page.goto("/");
   const duration = await page
