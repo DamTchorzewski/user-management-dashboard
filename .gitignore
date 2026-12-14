@@ -1,30 +1,24 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
 
-#Junk
-.vscode/
+# test output
+test-results/
+playwright-report/
+coverage/
+
+# environment: only the example is tracked
+.env*
+!.env.example
+
+# IDE and OS
 .idea/
-
-# dependencies
-/node_modules
-/.pnp
-
-.pnp.js
-
-# testing
-/coverage
-
-# production
-/build
-
-# misc
+.vscode/*
+!.vscode/extensions.json
 .DS_Store
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+Thumbs.db
 
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-logs/
-
+# local working files (renders, exports, archives, notes): never committed, same in every project
+/.scratch/
+/.claude/worktrees/

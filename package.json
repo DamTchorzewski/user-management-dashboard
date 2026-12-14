@@ -1,22 +1,47 @@
 {
-  "name": "user-management-app",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "user-management-dashboard",
+  "version": "0.1.0",
+  "description": "Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export.",
+  "author": "DamReboot IT Damian Chabracki",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "pnpm --filter @umd/schemas build && pnpm -r --parallel --filter !@umd/schemas dev",
+    "build": "pnpm -r build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "pnpm --filter @umd/schemas build && pnpm -r typecheck",
+    "test": "pnpm --filter @umd/schemas build && pnpm -r test",
+    "test:it": "pnpm --filter @umd/schemas build && pnpm --filter @umd/api test:it",
+    "test:e2e": "pnpm --filter @umd/web test:e2e",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "build:image": "docker build -t ghcr.io/damtchorzewski/user-management-dashboard:dev .",
+    "test:stack": "node scripts/stack-smoke.mjs",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "prepare": "husky"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "dependencies": {
-    "body-parser": "^1.20.3",
-    "cors": "^2.8.5",
-    "express": "^4.21.2",
-    "express-validator": "^7.2.1",
-    "joi": "^17.13.3",
-    "morgan": "^1.10.0",
-    "sqlite3": "^5.1.7",
-    "winston": "^3.17.0"
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@11.18.0",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "git-cliff": "^2.14.2",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
