@@ -24,28 +24,64 @@ schema per contract drives the API validation, the OpenAPI document and the type
 
 ## Scope of v1.0
 
-**Must-have**
+The owner's requirements, all of them in `v1.0.0` except the webhooks (`v1.1`). The milestone that delivers each line
+is in brackets.
 
-1. Sign-in with e-mail and password (argon2id), a 15-minute JWT access token in memory and a rotating refresh token
-   in an `HttpOnly` cookie, sign-out on all devices, lockout after repeated failures.
-2. Users: list with server-side filter, sort and pagination (state in the URL), create, edit, deactivate, delete.
-3. Roles and permissions: `owner`, `admin`, `manager`, `viewer` with CASL rules shared by the API guard and the UI.
-4. Invitations by e-mail (link valid 72 h), password reset by e-mail (link valid 30 min).
-5. TOTP 2FA (authenticator app, QR code, recovery codes), enforceable per role.
-6. Audit log: who did what to which record, with the JSONB diff, IP and time; filterable, exportable.
-7. CSV import (dry run with a row-by-row report, then commit) and export of the filtered list, both streamed.
-8. `docker compose up` runs PostgreSQL, Mailpit, the API and the web app; migrations run on start.
+**Authentication** ([0004](adr/0004-jwt-access-and-rotating-refresh-tokens.md))
 
-**Not in v1.0** (ideas for `1.x`): SSO (OIDC/SAML), SCIM, organisations/multi-tenancy, webhooks, passkeys.
+- Sign-in with e-mail and password (argon2id), sign-out, a 15-minute JWT access token kept in memory and a refresh
+  token in an `HttpOnly` cookie, rotated on every refresh with reuse detection. (M2)
+- Active sessions: device, IP, User-Agent, first and last use; sign out one session or everywhere. (M2)
+- Rate limiting on the auth endpoints and a lockout after 5 failed passwords in a row (15 minutes). (M2)
+- Password strength: at least 12 characters and a zxcvbn score of 3 or more, checked by the API and shown as a meter
+  in the web app. (M2)
+- TOTP 2FA with an authenticator app (QR code), 10 single-use recovery codes, disable with a code. (M2)
+- Invitations by e-mail with a token valid **24 hours**; the invitee sets a password. Password reset by e-mail
+  (30 minutes), which signs out every session. (M2)
+
+**Users and RBAC** ([0008](adr/0008-permissions-and-custom-roles.md), supersedes 0005)
+
+- Built-in roles `SuperAdmin`, `Admin`, `Manager`, `Viewer`; permissions `users:read`, `users:write`, `audit:read`,
+  `roles:manage`; custom roles with any set of permissions, created in the panel. (M3)
+- Statuses `Active`, `Invited`, `Suspended`, `Deleted` (soft delete: the row stays, the user cannot sign in, hidden
+  from the list unless filtered). (M1 + M3)
+- Bulk actions on the selected users: change role, suspend, export, delete. (M3)
+- Impersonation for a SuperAdmin: a 15-minute token for the chosen user, a banner in the web app, an audit entry for
+  the start and for every change made while impersonating. (M3)
+
+**Users table** (M4)
+
+- Server-side paging, sorting by several columns, filters by role, status, sign-up date range and a name/e-mail
+  search; the whole table state in the URL; column visibility remembered in the browser.
+- CSV import: a dry run validates every row and shows an error report, nothing is written until the commit. (M3 API,
+  M4 UI)
+- Export of the current view (filters and sort) to CSV or JSON. (M3)
+
+**Audit and monitoring**
+
+- Audit log: who, when, action, resource, IP, User-Agent, before/after JSON and the diff; filterable, exportable. (M3)
+- KPI dashboard: active users, sign-ups in the last 30 days (with a daily chart), roles split, recent failed
+  sign-ins. (M3 API, M4 UI)
+- `/api/health` with a database check; Swagger UI at `/api/docs`. (M0)
+
+**Extras**
+
+- Personal access tokens: a name, an expiry date and scopes (a subset of the owner's permissions); shown once, stored
+  as a hash, revocable. (M3)
+- `pnpm db:seed` and the first start of `docker compose up`: built-in roles, a SuperAdmin with a one-time password
+  printed to the log, sample users, audit entries and failed sign-ins so the dashboard is not empty. (M3)
+- Webhooks with an HMAC-SHA256 signature for user and role events. (**v1.1**)
+
+**Not in v1.0** (ideas for `1.x`): SSO (OIDC/SAML), SCIM, organisations/multi-tenancy, passkeys, audit retention.
 
 ## Architecture
 
 ```
 apps/
-  api/        NestJS: modules auth, users, roles, invitations, audit, csv, mail, health; Drizzle + PostgreSQL
+  api/        NestJS: modules auth, users, roles, audit, stats, tokens, mail, health; Drizzle + PostgreSQL
   web/        React + Vite: TanStack Query, TanStack Table, nuqs, shadcn/ui (Tailwind)
 packages/
-  schemas/    Zod contracts (requests, responses, enums) and the CASL rules, used by both apps
+  schemas/    Zod contracts (requests, responses, enums) and the permission rules, used by both apps
 ```
 
 - **One schema per contract** ([0002](adr/0002-zod-contracts-shared-package.md)): `packages/schemas` defines it,
@@ -54,7 +90,7 @@ packages/
 - **Data** ([0003](adr/0003-postgresql-with-drizzle.md)): PostgreSQL 18, Drizzle schema in TypeScript, SQL migrations
   generated by `drizzle-kit` and applied on start.
 - **Auth** ([0004](adr/0004-jwt-access-and-rotating-refresh-tokens.md)), **RBAC**
-  ([0005](adr/0005-rbac-with-casl.md)), **audit** ([0006](adr/0006-audit-log-from-domain-events.md)).
+  ([0008](adr/0008-permissions-and-custom-roles.md)), **audit** ([0006](adr/0006-audit-log-from-domain-events.md)).
 - **Deployment** ([0007](adr/0007-one-image-and-compose.md)): one image serves the API and the built web app; compose
   adds PostgreSQL and Mailpit.
 
@@ -62,16 +98,16 @@ packages/
 
 Each milestone is one pull request into `develop` (one batch, `standards/git.md`); a release `v0.<n>.0` may follow a milestone when the owner says so.
 
-| #   | Milestone             | Done when                                                                                                                                                                      |
-| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M0  | Bootstrap             | pnpm monorepo, NestJS API with `/api/health` and Swagger, React shell, `packages/schemas`, ESLint/Prettier/husky/commitlint, Vitest, Playwright smoke, Dockerfile, compose, CI |
-| M1  | Users API             | Drizzle schema + auto-migrate, users CRUD with filter/sort/pagination, Zod contracts in OpenAPI, Testcontainers integration tests                                              |
-| M2  | Authentication        | argon2, login/refresh/logout/me, rotating refresh tokens with reuse detection, first owner bootstrap, rate limit and lockout                                                   |
-| M3  | Permissions and audit | CASL abilities in `packages/schemas`, Nest guard, `audit_logs` table filled from domain events, audit API                                                                      |
-| M4  | Web dashboard         | sign-in, users table (TanStack Table + Query + nuqs), user form, role-aware UI, themes, a11y e2e                                                                               |
-| M5  | E-mail and 2FA        | Nodemailer + Mailpit, invitations, password reset, TOTP enrolment with QR and recovery codes                                                                                   |
-| M6  | CSV and audit UI      | streamed CSV export and import (dry run, report, commit), audit log screen with diff view                                                                                      |
-| M7  | Launch                | README with hero GIF and screenshots, docs complete, `release.yml` image to GHCR, security review, `v1.0.0` checklist                                                          |
+| #   | Milestone             | Done when                                                                                                                                                                                              |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| M0  | Bootstrap             | pnpm monorepo, NestJS API with `/api/health` and Swagger, React shell, `packages/schemas`, ESLint/Prettier/husky/commitlint, Vitest, Playwright smoke, Dockerfile, compose, CI                         |
+| M1  | Users API             | Drizzle schema + auto-migrate, users CRUD with filter/sort/pagination, Zod contracts in OpenAPI, Testcontainers integration tests                                                                      |
+| M2  | Authentication        | argon2id, login/2FA/refresh/logout/me, rotating refresh tokens with reuse detection, sessions list, lockout, rate limit, password strength, invitations (24 h), password reset, Mailpit                |
+| M3  | Permissions and audit | roles table with permissions and custom roles, guard, statuses with soft delete, bulk actions, impersonation, CSV import/export, audit log API, KPI API, personal access tokens, seed                  |
+| M4  | Web dashboard         | sign-in with 2FA, KPI dashboard, users table (URL state, multi-sort, filters, column visibility, bulk bar), user form, import wizard, roles, audit log with diff, account (2FA, sessions, tokens), e2e |
+| M5  | Launch                | README with screenshots, docs complete, security review, `v1.0.0` checklist; then webhooks in `v1.1`                                                                                                   |
+
+M2 and M3 ship as one pull request (the admin API), M4 as the second, M5 as the third.
 
 ## Old code
 
