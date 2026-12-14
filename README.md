@@ -12,23 +12,27 @@ changed what, and move the list in and out as CSV. One <code>docker compose up</
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4f46e5?style=flat">
 </p>
 
-> **Status:** in development towards `v1.0.0`, rebuilt on 2026-12-14 from the older Express + SQLite
-> `User-management-app`. What already works is in [docs/status.md](docs/status.md); the hero animation, screenshots,
-> the release badge and the comparison table come with the launch.
+> **Status:** feature-complete for `v1.0.0` on `develop` (2026-12-15), rebuilt from the older Express + SQLite
+> `User-management-app`. Before the release come the hero animation, the screenshots and the comparison table; see
+> [docs/status.md](docs/status.md).
 
 ## Features
 
-What 1.0 delivers ([docs/plan.md](docs/plan.md)); each line moves from the plan to here as it is built.
-
-- **Users table** with server-side filter, sort and pagination, the state kept in the URL.
-- **Roles and permissions** (owner, admin, manager, viewer) from one CASL rule set, enforced by the API and
-  reflected in the UI.
-- **Invitations and password reset by e-mail**, links that expire; Mailpit included for local testing.
-- **TOTP two-factor authentication** with QR enrolment and recovery codes, enforceable per role.
-- **Audit log** of every change: actor, action, record, before/after diff, IP and time.
-- **CSV import and export**, streamed, with a dry run that reports every row before anything is written.
-- **One contract, three uses**: each Zod schema validates the request, documents the OpenAPI endpoint and types the
-  web app.
+- **Users table** with server-side paging, multi-column sort, filters (role, status, sign-up dates) and search; the
+  view, including hidden columns, lives in the URL, so it can be bookmarked and shared.
+- **Roles and permissions**: SuperAdmin, Admin, Manager and Viewer built in, custom roles from 4 permissions
+  (`users:read`, `users:write`, `audit:read`, `roles:manage`), checked by the API and mirrored in the UI; nobody can
+  grant more than they hold.
+- **Sign-in done properly**: argon2id, 15-minute access tokens, a rotating `HttpOnly` refresh cookie with reuse
+  detection, lockout after 5 failures, rate limits, a list of sessions with sign-out everywhere.
+- **TOTP two-factor authentication** with a QR code and 10 recovery codes.
+- **Invitations (24 h) and password reset by e-mail**; Mailpit catches the mail locally.
+- **Bulk actions and impersonation**: change role, suspend, export or delete many users at once; a SuperAdmin can
+  act as a user, with a banner and an audit entry.
+- **CSV import with a preview** that reports every bad row before anything is written, and CSV/JSON export of the
+  current view.
+- **Audit log** of every change: who, when, action, record, IP and a before/after diff; a KPI overview and personal
+  access tokens with scopes and an expiry.
 
 ## Quick start
 
@@ -37,7 +41,9 @@ curl -fsSLO https://raw.githubusercontent.com/DamTchorzewski/user-management-das
 docker compose up -d   # app on http://localhost:3000, Mailpit on http://localhost:8025
 ```
 
-No configuration is needed: the database password is generated on the first start. Settings, updates and
+No configuration is needed: the database password is generated on the first start. The first start creates a
+SuperAdmin (`ADMIN_EMAIL`, `admin@example.com` by default) and prints its one-time password to the log
+(`docker compose logs app`), along with sample users and roles to explore (`SEED_SAMPLE_DATA=false` to skip them). Settings, updates and
 backups: [docs/deployment.md](docs/deployment.md).
 
 ## About
@@ -52,16 +58,16 @@ team, and a readable reference for a modern full-stack TypeScript project.
 
 ## Tech stack
 
-|          |                                                                                   |
-| -------- | --------------------------------------------------------------------------------- |
-| Stack    | TypeScript 6, Node 22, pnpm 11 workspace                                          |
-| API      | NestJS 12, nestjs-zod, Swagger/OpenAPI, helmet                                    |
-| UI       | React 19, Vite 8, TanStack Query, React Router, Tailwind CSS 4, shadcn/ui, lucide |
-| Data     | PostgreSQL 18, Drizzle ORM, migrations on start                                   |
-| Auth     | argon2id, JWT + rotating refresh cookie, otplib TOTP, CASL (from M2)              |
-| Services | SMTP via Nodemailer, Mailpit locally (from M5)                                    |
-| Tests    | Vitest, supertest, Testcontainers, Playwright + axe-core                          |
-| Hosting  | Docker image on GHCR (`linux/amd64`, `linux/arm64`), docker compose               |
+|          |                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------- |
+| Stack    | TypeScript 6, Node 22, pnpm 11 workspace                                                  |
+| API      | NestJS 12, nestjs-zod, Swagger/OpenAPI, helmet                                            |
+| UI       | React 19, Vite 8, TanStack Query and Table, React Router, nuqs, Tailwind CSS 4, shadcn/ui |
+| Data     | PostgreSQL 18, Drizzle ORM, migrations on start                                           |
+| Auth     | argon2id, JWT + rotating refresh cookie, otplib TOTP, zxcvbn, own permission rules        |
+| Services | SMTP via Nodemailer, Mailpit locally                                                      |
+| Tests    | Vitest, supertest, Testcontainers, Playwright + axe-core                                  |
+| Hosting  | Docker image on GHCR (`linux/amd64`, `linux/arm64`), docker compose                       |
 
 Code, commits and documentation are in English.
 
@@ -96,7 +102,7 @@ effects is in [docs/configuration.md](docs/configuration.md).
 ```
 apps/
   api/              NestJS API: src/<feature>/ modules ★, src/db/schema.ts ★, drizzle/ migrations, openapi.json
-  web/              React app: src/routes/ ★, src/features/, src/components/ui/, tests/e2e/
+  web/              React app: src/router.tsx, src/features/<area>/ ★, src/components/ui/, tests/e2e/
 packages/
   schemas/          Zod contracts shared by both apps ★
 docs/               documentation and adr/
