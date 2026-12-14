@@ -10,3 +10,4 @@ apps/api/test/__snapshots__
 CHANGELOG.md
 .scratch
 .claude
+apps/api/openapi.json
