@@ -21,7 +21,8 @@ describe("GET /api/health", () => {
 
   it("answers ok with the version", async () => {
     const response = await request(app.getHttpServer()).get("/api/health").expect(200);
-    expect(response.body).toMatchObject({ status: "ok", version: expect.any(String) });
+    // No database in unit tests: the API still answers, reporting itself as degraded.
+    expect(response.body).toMatchObject({ status: "degraded", version: expect.any(String) });
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
   });
 
@@ -29,5 +30,13 @@ describe("GET /api/health", () => {
     const document = buildOpenApi(app);
     expect(document.paths["/api/health"]?.get).toBeDefined();
     expect(document.components?.schemas?.HealthResponse).toBeDefined();
+  });
+
+  it("matches the committed OpenAPI contract (apps/api/openapi.json)", async () => {
+    // A contract change shows in the diff of openapi.json; refresh it with `vitest run -u`.
+    const document = { ...buildOpenApi(app), info: { ...buildOpenApi(app).info, version: "x" } };
+    await expect(`${JSON.stringify(document, null, 2)}\n`).toMatchFileSnapshot(
+      "../../openapi.json",
+    );
   });
 });
