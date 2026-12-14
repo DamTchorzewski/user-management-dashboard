@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in User Management Dashboard does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time. Please remove e-mail addresses, names and other personal data from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: User Management Dashboard version
+      description: Shown at the bottom of the sidebar, or the image tag you run.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Where it runs
+      description: Host OS and architecture, Docker version, browser if it is a UI problem.
+      placeholder: "Debian 13 amd64, Docker 29, Firefox 150"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as an admin
+        2. Open Users and filter by role
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker compose logs app --tail 200`, with personal data removed."
+      render: text
