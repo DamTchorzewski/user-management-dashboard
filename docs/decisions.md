@@ -28,4 +28,5 @@ roadmap is in [plan.md](plan.md).
 | 2026-12-14 | `minimumReleaseAge: 0` in pnpm, as in the other products: Dependabot's 7-day cooldown already delays updates.        |
 | 2026-12-14 | No `weekly.yml`: there is no hosted instance to check; images reach GHCR only from a version tag.                    |
 | 2026-12-14 | e2e serves the web app on :4195 (not Vite's 4173) so it never reuses another project's preview server.               |
+| 2026-12-15 | The repository stays public before `v1.0.0` (owner's decision), unlike `standards/open-source.md`.                   |
 | 2026-12-14 | The initial migration was regenerated for M2/M3 (roles table, statuses): no release or install had the M1 schema.    |
