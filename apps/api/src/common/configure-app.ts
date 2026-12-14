@@ -3,13 +3,20 @@ import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swag
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { cleanupOpenApiDoc } from "nestjs-zod";
+import { loadEnv } from "../config/env.js";
 import { appVersion } from "../config/version.js";
+import { requestContextMiddleware } from "./request-context.js";
 
 export const API_PREFIX = "api";
 
 /** Everything main.ts and the tests share: prefix, headers, cookies. */
 export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix(API_PREFIX);
+  // The client IP behind `TRUST_PROXY` reverse proxies (sessions list, audit log, rate limit).
+  (app.getHttpAdapter().getInstance() as { set(key: string, value: unknown): void }).set(
+    "trust proxy",
+    loadEnv().TRUST_PROXY,
+  );
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -34,6 +41,7 @@ export function configureApp(app: INestApplication): void {
     }),
   );
   app.use(cookieParser());
+  app.use(requestContextMiddleware);
   app.enableShutdownHooks();
 }
 
@@ -46,6 +54,12 @@ export function buildOpenApi(app: INestApplication): OpenAPIObject {
     )
     .setVersion(appVersion)
     .setLicense("MIT", "https://opensource.org/licenses/MIT")
+    .addBearerAuth({
+      type: "http",
+      scheme: "bearer",
+      description: "An access token from /api/auth/login or a personal access token (umd_pat_...).",
+    })
+    .addCookieAuth("umd_refresh")
     .build();
   return cleanupOpenApiDoc(SwaggerModule.createDocument(app, config));
 }
