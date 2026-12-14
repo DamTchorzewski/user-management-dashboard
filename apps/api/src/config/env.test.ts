@@ -18,7 +18,22 @@ describe("loadEnv in production", () => {
   it("requires DATABASE_URL", () => {
     expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
     expect(
-      loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://umd@db/umd" }).NODE_ENV,
+      loadEnv({
+        NODE_ENV: "production",
+        DATABASE_URL: "postgres://umd@db/umd",
+        AUTH_SECRET_FILE: "/run/secret",
+      }).NODE_ENV,
     ).toBe("production");
+  });
+
+  it("requires an auth secret", () => {
+    expect(() =>
+      loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://umd@db/umd" }),
+    ).toThrow(/AUTH_SECRET/);
+  });
+
+  it("reads the seed flag as a boolean", () => {
+    expect(loadEnv({ SEED_SAMPLE_DATA: "true" }).SEED_SAMPLE_DATA).toBe(true);
+    expect(loadEnv({}).SEED_SAMPLE_DATA).toBe(false);
   });
 });

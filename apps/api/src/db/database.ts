@@ -7,6 +7,9 @@ import * as schema from "./schema.js";
 
 export type Database = NodePgDatabase<typeof schema> & { $client: pg.Pool };
 
+/** The database or a transaction of it: what a write needs. */
+export type Executor = Pick<Database, "select" | "insert" | "update" | "delete" | "execute">;
+
 /** Injection token of the Drizzle database. */
 export const DATABASE = Symbol("DATABASE");
 

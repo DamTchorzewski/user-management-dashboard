@@ -2,12 +2,16 @@ import { Controller, Get, Inject } from "@nestjs/common";
 import { ApiOkResponse, ApiTags } from "@nestjs/swagger";
 import { type HealthResponse } from "@umd/schemas";
 import { sql } from "drizzle-orm";
+import { SkipThrottle } from "@nestjs/throttler";
 import { ZodSerializerDto } from "nestjs-zod";
+import { Public } from "../auth/decorators.js";
 import { appVersion } from "../config/version.js";
 import { DATABASE, type Database } from "../db/database.js";
 import { HealthResponseDto } from "./health.dto.js";
 
 @ApiTags("health")
+@Public()
+@SkipThrottle()
 @Controller("health")
 export class HealthController {
   private readonly startedAt = Date.now();
