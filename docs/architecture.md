@@ -17,11 +17,11 @@ browser ──HTTP──▶ app (Node 22: NestJS API + built web app) ──▶ 
 
 ## Workspace
 
-| Package            | What                                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------- |
-| `packages/schemas` | Zod contracts (requests, responses, enums), role ranks; ESM built by tsup, no Node APIs        |
-| `apps/api`         | NestJS 12 (ES modules): one module per feature under `src/<feature>/`                          |
-| `apps/web`         | React 19 + Vite: routes in `src/routes/`, features in `src/features/`, UI in `src/components/` |
+| Package            | What                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| `packages/schemas` | Zod contracts (requests, responses, enums), role ranks; ESM built by tsup, no Node APIs           |
+| `apps/api`         | NestJS 12 (ES modules): one module per feature under `src/<feature>/`                             |
+| `apps/web`         | React 19 + Vite: routes in `src/router.tsx`, features in `src/features/`, UI in `src/components/` |
 
 ## API
 
@@ -37,6 +37,8 @@ browser ──HTTP──▶ app (Node 22: NestJS API + built web app) ──▶ 
 
 - TanStack Query for server state, React Router for pages; every response is parsed with the shared schema in
   `src/lib/api.ts`, so a contract break shows as an error instead of a blank field.
+- Access token in memory, refresh by the HttpOnly cookie on a 401; table state in the URL with `nuqs`; TanStack
+  Table for the users table. Details: [frontend.md](frontend.md).
 - Design tokens are CSS variables in `src/index.css` (shadcn/ui conventions), light and dark; the theme is applied
   before the first paint by `public/theme-init.js`.
 
