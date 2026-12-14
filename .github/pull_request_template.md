@@ -4,7 +4,7 @@
 
 **Why:**
 
-**Checked:** `pnpm check`, `pnpm test:e2e`
+**Checked:** `pnpm check`, `pnpm test:it`, `pnpm test:e2e`
 
 **Heads-up:**
 
