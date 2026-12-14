@@ -1,11 +1,13 @@
 # User Management Dashboard: `docker compose up -d` starts everything; open http://localhost:3000.
+# The SuperAdmin's one-time password is in `docker compose logs app`.
 # Mailpit catches every e-mail the app sends: http://localhost:8025. Settings come from `.env` (copy
 # `.env.example`; every value is optional). docs/deployment.md.
 name: user-management-dashboard
 
 services:
-  # One-shot: writes the database password to the `secrets` volume the first time (random, or POSTGRES_PASSWORD
-  # from .env when set), so a fresh install needs no configuration and no default password exists.
+  # One-shot: writes the database password and the auth secret to the `secrets` volume the first time (random, or
+  # POSTGRES_PASSWORD / AUTH_SECRET from .env when set), so a fresh install needs no configuration and no default
+  # secret exists.
   init:
     image: postgres:18.7-trixie
     entrypoint: ["/bin/sh", "-c"]
@@ -19,8 +21,16 @@ services:
           head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40 > "$$file"
         fi
         chmod 0444 "$$file"
+        auth=/secrets/auth_secret
+        if [ -n "$${AUTH_SECRET:-}" ]; then
+          printf '%s' "$$AUTH_SECRET" > "$$auth"
+        elif [ ! -s "$$auth" ]; then
+          head -c 96 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 64 > "$$auth"
+        fi
+        chmod 0444 "$$auth"
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
     volumes:
       - secrets:/secrets
     restart: "no"
@@ -58,9 +68,17 @@ services:
     ports:
       - "${UMD_PORT:-3000}:3000"
     environment:
-      APP_URL: ${APP_URL:-}
+      APP_URL: ${APP_URL:-http://localhost:3000}
       DATABASE_URL: postgres://umd@db:5432/umd
       DATABASE_PASSWORD_FILE: /run/umd-secrets/postgres_password
+      AUTH_SECRET_FILE: /run/umd-secrets/auth_secret
+      SMTP_URL: smtp://mail:1025
+      MAIL_FROM: ${MAIL_FROM:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      # The first start adds sample users so the dashboard is not empty; set it to false for a real install.
+      SEED_SAMPLE_DATA: ${SEED_SAMPLE_DATA:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-}
     volumes:
       - secrets:/run/umd-secrets:ro
     depends_on:
