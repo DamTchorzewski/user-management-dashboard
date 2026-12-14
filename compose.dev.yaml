@@ -1,0 +1,25 @@
+# Services for `pnpm dev`: PostgreSQL on 127.0.0.1:5432 and Mailpit (SMTP 127.0.0.1:1025, UI :8025).
+# `docker compose -f compose.dev.yaml up -d`. Local development only: the database trusts connections from this
+# machine (no password) and is not reachable from the network.
+name: umd-dev
+
+services:
+  db:
+    image: postgres:18.7-trixie
+    environment:
+      POSTGRES_DB: umd
+      POSTGRES_USER: umd
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql
+
+  mail:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db:

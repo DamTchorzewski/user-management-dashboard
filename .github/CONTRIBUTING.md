@@ -8,6 +8,7 @@ Requirements: Node 22 (`.nvmrc`), pnpm 11, Docker (for the database, Mailpit and
 
 ```bash
 pnpm install
+docker compose -f compose.dev.yaml up -d   # PostgreSQL and Mailpit for development
 pnpm dev        # the API on :3000 and the web app on :5173 (forwarding /api to :3000)
 ```
 
@@ -18,6 +19,7 @@ Run before you open a pull request; CI runs the same:
 | Command           | What                                                                |
 | ----------------- | ------------------------------------------------------------------- |
 | `pnpm check`      | formatting, ESLint, types, unit tests                               |
+| `pnpm test:it`    | integration tests against real PostgreSQL (needs Docker)            |
 | `pnpm test:e2e`   | the web app in Chromium, desktop and mobile, with axe (WCAG 2.2 AA) |
 | `pnpm test:stack` | `docker compose up` from a clean state (after `pnpm build:image`)   |
 | `pnpm format`     | fixes the formatting                                                |
