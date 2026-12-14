@@ -1,0 +1,12 @@
+node_modules
+pnpm-lock.yaml
+dist
+coverage
+test-results
+playwright-report
+docs/images
+apps/api/drizzle/meta
+apps/api/test/__snapshots__
+CHANGELOG.md
+.scratch
+.claude
