@@ -13,3 +13,12 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ PORT: "not-a-port" })).toThrow(/PORT/);
   });
 });
+
+describe("loadEnv in production", () => {
+  it("requires DATABASE_URL", () => {
+    expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
+    expect(
+      loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://umd@db/umd" }).NODE_ENV,
+    ).toBe("production");
+  });
+});

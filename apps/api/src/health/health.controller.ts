@@ -1,8 +1,10 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Inject } from "@nestjs/common";
 import { ApiOkResponse, ApiTags } from "@nestjs/swagger";
 import { type HealthResponse } from "@umd/schemas";
+import { sql } from "drizzle-orm";
 import { ZodSerializerDto } from "nestjs-zod";
 import { appVersion } from "../config/version.js";
+import { DATABASE, type Database } from "../db/database.js";
 import { HealthResponseDto } from "./health.dto.js";
 
 @ApiTags("health")
@@ -10,14 +12,25 @@ import { HealthResponseDto } from "./health.dto.js";
 export class HealthController {
   private readonly startedAt = Date.now();
 
+  constructor(@Inject(DATABASE) private readonly db: Database) {}
+
   @Get()
   @ApiOkResponse({ type: HealthResponseDto })
   @ZodSerializerDto(HealthResponseDto)
-  check(): HealthResponse {
+  async check(): Promise<HealthResponse> {
     return {
-      status: "ok",
+      status: (await this.databaseAnswers()) ? "ok" : "degraded",
       version: appVersion,
       uptimeSeconds: Math.floor((Date.now() - this.startedAt) / 1000),
     };
+  }
+
+  private async databaseAnswers(): Promise<boolean> {
+    try {
+      await this.db.execute(sql`select 1`);
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
