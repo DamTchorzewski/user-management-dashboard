@@ -1,0 +1,74 @@
+# Build: after a push to develop or main, runs the full CI (e2e on main only), builds the Docker image and proves
+# that `docker compose up -d` brings the stack up healthy from a clean state (scripts/stack-smoke.mjs). Nothing
+# is published or deployed: the product is self-hosted, and images reach GHCR only from a version tag
+# (release.yml).
+#
+# Triggers: push to main or develop (documentation-only changes start nothing), manual run.
+# Secrets and variables: none.
+# Standard: reops/standards/workflows.md (Build & Deploy, without the deploy) and open-source.md (global)
+
+name: Build
+
+on:
+  push:
+    branches: [main, develop]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+      - "**/.env.example"
+      - ".github/dependabot.yml"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".scratch/**"
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    with:
+      e2e: ${{ github.ref == 'refs/heads/main' }}
+
+  image:
+    name: Image and compose smoke test
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ghcr.io/damtchorzewski/user-management-dashboard:dev
+          build-args: VERSION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Plain node: the smoke script has no dependencies.
+      - name: docker compose up -d on a clean state
+        run: node scripts/stack-smoke.mjs
+
+      - name: Summary
+        run: |
+          {
+            echo "### Image"
+            echo "Built \`ghcr.io/damtchorzewski/user-management-dashboard:dev\` at \`${GITHUB_SHA::7}\` (not pushed)."
+            echo "The compose stack started healthy from empty volumes."
+          } >> "$GITHUB_STEP_SUMMARY"
