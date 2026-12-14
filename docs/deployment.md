@@ -12,8 +12,11 @@ docker compose up -d     # http://localhost:3000, Mailpit on http://localhost:80
 - No configuration is needed: `init` generates the database password into the `secrets` volume on the first start
   (or copies `POSTGRES_PASSWORD` from `.env` when set). Only the app's port is published; the database is reachable
   from the compose network only.
+- The first start creates a SuperAdmin with the e-mail `ADMIN_EMAIL` and prints a one-time password to the log:
+  `docker compose logs app`. Sign in and change it on the Account page. 84 sample users, a custom role and a few
+  failed sign-ins are added too, unless `SEED_SAMPLE_DATA=false`; they are added once and skipped when the sample users exist.
 - Put the app behind a reverse proxy with HTTPS (Caddy, Traefik, nginx) for anything but a local test: the refresh
-  cookie is `Secure` from M2.
+  cookie is `Secure` and `__Host-` prefixed over HTTPS.
 
 ## Update and roll back
 
