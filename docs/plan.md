@@ -98,14 +98,14 @@ packages/
 
 Each milestone is one pull request into `develop` (one batch, `standards/git.md`); a release `v0.<n>.0` may follow a milestone when the owner says so.
 
-| #   | Milestone             | Done when                                                                                                                                                                                              |
-| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| M0  | Bootstrap             | pnpm monorepo, NestJS API with `/api/health` and Swagger, React shell, `packages/schemas`, ESLint/Prettier/husky/commitlint, Vitest, Playwright smoke, Dockerfile, compose, CI                         |
-| M1  | Users API             | Drizzle schema + auto-migrate, users CRUD with filter/sort/pagination, Zod contracts in OpenAPI, Testcontainers integration tests                                                                      |
-| M2  | Authentication        | argon2id, login/2FA/refresh/logout/me, rotating refresh tokens with reuse detection, sessions list, lockout, rate limit, password strength, invitations (24 h), password reset, Mailpit                |
-| M3  | Permissions and audit | roles table with permissions and custom roles, guard, statuses with soft delete, bulk actions, impersonation, CSV import/export, audit log API, KPI API, personal access tokens, seed                  |
-| M4  | Web dashboard         | sign-in with 2FA, KPI dashboard, users table (URL state, multi-sort, filters, column visibility, bulk bar), user form, import wizard, roles, audit log with diff, account (2FA, sessions, tokens), e2e |
-| M5  | Launch                | README with screenshots, docs complete, security review, `v1.0.0` checklist; then webhooks in `v1.1`                                                                                                   |
+| #   | Milestone             | Done when                                                                                                                                                                                                                                           |
+| --- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Bootstrap             | pnpm monorepo, NestJS API with `/api/health` and Swagger, React shell, `packages/schemas`, ESLint/Prettier/husky/commitlint, Vitest, Playwright smoke, Dockerfile, compose, CI                                                                      |
+| M1  | Users API             | Drizzle schema + auto-migrate, users CRUD with filter/sort/pagination, Zod contracts in OpenAPI, Testcontainers integration tests                                                                                                                   |
+| M2  | Authentication        | argon2id, login/2FA/refresh/logout/me, rotating refresh tokens with reuse detection, sessions list, lockout, rate limit, password strength, invitations (24 h), password reset, Mailpit                                                             |
+| M3  | Permissions and audit | roles table with permissions and custom roles, guard, statuses with soft delete, bulk actions, impersonation, CSV import/export, audit log API, KPI API, personal access tokens, seed                                                               |
+| M4  | Web dashboard         | sign-in with 2FA, KPI dashboard, users table (URL state, multi-sort, filters, column visibility, bulk bar), user form, import wizard, roles, audit log with diff, account (2FA, sessions, tokens), e2e                                              |
+| M5  | Launch                | README by `standards/project-readme.md` (banner, badges, hero, features, comparison, quick start, screenshots), CHANGELOG by git-cliff, docs complete, security review, launch checklist in [repository.md](repository.md); then webhooks in `v1.1` |
 
 M2 and M3 ship as one pull request (the admin API), M4 as the second, M5 as the third.
 

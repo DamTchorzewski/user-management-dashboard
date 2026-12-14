@@ -6,12 +6,21 @@ The web app in `apps/web`: structure, design tokens and rules. Architecture: [ar
 
 ```
 src/
-  components/      app shell, theme toggle
-    ui/            shadcn/ui components (copied into the repo, `components.json`)
-  features/<x>/    hooks and components of one feature (health; users, audit from M4)
-  routes/          one file per page
+  components/      app shell (navigation by permission, impersonation banner), theme toggle, password meter
+    ui/            shadcn/ui-style primitives (button, input, dialog, badge, alert, toast, card, page header)
+  features/<x>/    one folder per area: auth, dashboard, users, roles, audit, account
+  router.tsx       routes; guest pages and signed-in pages behind `RequireSession`
   lib/             API client, theme, utils
 ```
+
+## Data and state
+
+- The access token lives in memory only; the refresh cookie is HttpOnly. `src/lib/api.ts` refreshes once on a 401
+  (one refresh at a time) and signs the user out when the refresh fails.
+- Server state goes through TanStack Query; every response is parsed with the schema from `@umd/schemas`.
+- The users table keeps search, filters, sort, page, page size and hidden columns in the URL (`nuqs`), so a view can
+  be bookmarked, shared and survives a reload. TanStack Table renders it; paging and sorting run on the server.
+- A page a role cannot use is hidden from the navigation and shows "No access"; the API refuses it anyway.
 
 ## Design
 

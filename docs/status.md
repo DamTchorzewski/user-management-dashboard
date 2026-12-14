@@ -1,6 +1,6 @@
 # Status
 
-What works, what is next, and what waits for the owner. As of 2026-12-14.
+What works, what is next, and what waits for the owner. As of 2026-12-15.
 
 ## Done
 
@@ -22,9 +22,17 @@ What works, what is next, and what waits for the owner. As of 2026-12-14.
   CSV import (preview + commit) and CSV/JSON export, audit log with before/after and diff, KPI overview, personal
   access tokens with scopes and expiry, first SuperAdmin and sample data on start (`pnpm --filter @umd/api db:seed`).
 
+- **M4 Web dashboard**: sign-in with 2FA and recovery codes, forgot/reset password, accept invitation; overview
+  with KPI cards, sign-ups chart, roles split and recent failed sign-ins; users table with server paging,
+  multi-column sort, filters, search and hidden columns kept in the URL, bulk bar, invite/edit dialogs,
+  impersonation with a banner, CSV import preview and CSV/JSON export of the current view; roles with custom roles;
+  audit log with the before/after diff; account (profile, password, sessions, 2FA, recovery codes, access tokens).
+  Navigation follows the permissions. Playwright covers every page on desktop and mobile with axe in both themes.
+
 ## Next
 
-M4 (web dashboard) and M5 (launch) as in [plan.md](plan.md); webhooks in `v1.1`.
+M5 (launch) as in [plan.md](plan.md): README and screenshots, CHANGELOG, security review, launch checklist; webhooks
+in `v1.1`.
 
 ## Owner steps
 
