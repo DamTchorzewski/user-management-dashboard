@@ -122,6 +122,11 @@ structural choice has a record in [docs/adr/](docs/adr/).
 `main` (releases), `develop` (integration) and `<type>/<topic>` working branches, Conventional Commits, CI on every
 pull request, image build and compose smoke test on `develop` and `main`, release from `v*` tags.
 
+**Departures from the standards (and why)**
+
+- The repository is public before `v1.0.0` (the standard says private until then): it was public before the
+  rebuild and the owner kept it so.
+
 ## Documentation
 
 | File                                      | Covers                                             |

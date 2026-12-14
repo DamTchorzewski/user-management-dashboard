@@ -119,4 +119,3 @@ a login.
 
 - A product name besides the repository name (kept as "User Management Dashboard" until the owner picks one).
 - A public read-only demo (needs a host with PostgreSQL; `1.x`).
-- Visibility: the repository is public today, while the standard says private until `v1.0.0`; the owner decides.

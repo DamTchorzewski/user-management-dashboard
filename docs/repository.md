@@ -8,7 +8,7 @@ its files. The settings are **owner steps**: work through the checklist in order
 
 | Field       | Value                                                                                                                                                                                                          |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visibility  | **public** since before the rebuild; the standard says private until `v1.0.0`: the owner decides ([status.md](status.md))                                                                                      |
+| Visibility  | **public**: kept public during the rebuild by the owner's decision (2026-12-15), see [decisions.md](decisions.md)                                                                                              |
 | Description | Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export. NestJS + React + PostgreSQL.                                                             |
 | Website     | the documentation until a public demo exists (1.x)                                                                                                                                                             |
 | Topics      | `nestjs`, `react`, `typescript`, `postgresql`, `drizzle-orm`, `zod`, `rbac`, `casl`, `audit-log`, `two-factor-authentication`, `admin-dashboard`, `user-management`, `tanstack-table`, `docker`, `self-hosted` |
@@ -72,5 +72,4 @@ gh label create blocker --color 000000 --description "Blocks the release" --forc
       workflows (Settings → Actions → General).
 - [ ] **GHCR package** `user-management-dashboard`: Package settings → Change visibility → **Public**; link it to this repository.
 - [ ] `gitleaks detect` over the whole history is clean.
-- [ ] **Visibility**: Settings → General → Danger Zone → Change visibility → Public.
 - [ ] Add User Management Dashboard to the `DamTchorzewski` profile README.

@@ -36,6 +36,6 @@ in `v1.1`.
 
 ## Owner steps
 
-- Decide the visibility: the repository is **public** today (it was public before the rebuild), while
-  `standards/open-source.md` says private until `v1.0.0`.
+- Decide whether to rewrite the old history: commits from 2025 keep a `users.db` with personal data (an e-mail and
+  a name). Removing it needs a history rewrite and a force push.
 - The settings checklist in [repository.md](repository.md).
