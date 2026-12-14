@@ -1,6 +1,7 @@
 # CI: the quality gate. Formatting (Prettier), lint (ESLint), types (tsc), unit tests (Vitest) and the production
-# dependency audit; then, in its own job, the end-to-end tests of the web app (Playwright + axe-core, desktop +
-# mobile) against the built app with the API answered by fixtures.
+# dependency audit; then, in their own jobs, the integration tests of the API against real PostgreSQL
+# (Testcontainers) and the end-to-end tests of the web app (Playwright + axe-core, desktop + mobile) against the
+# built app with the API answered by fixtures.
 #
 # Triggers: every pull request, manual run, and `workflow_call` (build.yml on main and develop, release.yml on a
 # tag). No `push` trigger: a branch with a pull request would be checked twice. Before a PR run `pnpm check`.
@@ -72,6 +73,29 @@ jobs:
 
       - name: Audit
         run: pnpm audit --prod --audit-level=high
+
+  integration:
+    name: Integration tests (PostgreSQL, Testcontainers)
+    if: ${{ github.event.pull_request.draft != true }}
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Docker is on the runner; Testcontainers starts PostgreSQL 18 and the migrations run against it.
+      - name: Integration tests
+        run: pnpm test:it
 
   e2e:
     name: End-to-end (desktop + mobile, WCAG 2.2 AA)
