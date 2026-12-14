@@ -1,0 +1,25 @@
+# Decisions
+
+Index of the architecture decision records in [adr/](adr/) and the decisions that are not architecture. The
+roadmap is in [plan.md](plan.md).
+
+## Architecture decision records
+
+| #                                                          | Decision                                                        | Status   |
+| ---------------------------------------------------------- | --------------------------------------------------------------- | -------- |
+| [0001](adr/0001-pnpm-monorepo-nestjs-and-react.md)         | pnpm monorepo with a NestJS API and a React web app             | accepted |
+| [0002](adr/0002-zod-contracts-shared-package.md)           | One Zod schema per contract, shared by API, OpenAPI and web     | accepted |
+| [0003](adr/0003-postgresql-with-drizzle.md)                | PostgreSQL with Drizzle ORM, migrations applied on start        | accepted |
+| [0004](adr/0004-jwt-access-and-rotating-refresh-tokens.md) | Short JWT access tokens and rotating refresh tokens in a cookie | accepted |
+| [0005](adr/0005-rbac-with-casl.md)                         | Role-based permissions with CASL, shared by API guard and UI    | accepted |
+| [0006](adr/0006-audit-log-from-domain-events.md)           | Audit log written from domain events into `audit_logs`          | accepted |
+| [0007](adr/0007-one-image-and-compose.md)                  | One Docker image for API and web, run with docker compose       | accepted |
+
+## Other decisions
+
+| Date       | Decision                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-14 | Repository `User-management-app` renamed to `user-management-dashboard` and rebuilt on top of its history.         |
+| 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki (was MIT, Damian Tchorzewski); `0.x` until the launch checklist. |
+| 2026-12-14 | The committed `users.db` and the Express/SQLite code are removed; the history keeps them.                          |
+| 2026-12-14 | TypeScript pinned to 6.0 while NestJS relies on `emitDecoratorMetadata` (not emitted by the native TypeScript 7).  |
