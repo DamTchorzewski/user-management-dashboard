@@ -34,8 +34,8 @@ gh repo edit DamTchorzewski/user-management-dashboard --add-topic nestjs,react,t
   - `Protect develop` on `develop`: require a pull request (as above), allowed merge method **Rebase**, required
     checks below, require the branch to be up to date; bypass: Repository admin, _always_.
   - Required checks (exact job names of `ci.yml` on a pull request):
-    `Format, lint, types, unit tests, audit`, `End-to-end (desktop + mobile, WCAG 2.2 AA)`; from M1 also
-    `Integration tests (PostgreSQL, Testcontainers)`.
+    `Format, lint, types, unit tests, audit`, `Integration tests (PostgreSQL, Testcontainers)`,
+    `End-to-end (desktop + mobile, WCAG 2.2 AA)`.
   - Verify: `gh api repos/DamTchorzewski/user-management-dashboard/rules/branches/main`.
 - [ ] **3 Environments**: none needed (no deploy); `release.yml` uses only the built-in token.
 - [ ] **4 Actions** (Settings → Actions → General): _Require approval for all outside collaborators_; workflow

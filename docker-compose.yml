@@ -59,6 +59,8 @@ services:
       - "${UMD_PORT:-3000}:3000"
     environment:
       APP_URL: ${APP_URL:-}
+      DATABASE_URL: postgres://umd@db:5432/umd
+      DATABASE_PASSWORD_FILE: /run/umd-secrets/postgres_password
     volumes:
       - secrets:/run/umd-secrets:ro
     depends_on:

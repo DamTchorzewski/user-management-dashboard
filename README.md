@@ -57,7 +57,7 @@ team, and a readable reference for a modern full-stack TypeScript project.
 | Stack    | TypeScript 6, Node 22, pnpm 11 workspace                                          |
 | API      | NestJS 12, nestjs-zod, Swagger/OpenAPI, helmet                                    |
 | UI       | React 19, Vite 8, TanStack Query, React Router, Tailwind CSS 4, shadcn/ui, lucide |
-| Data     | PostgreSQL 18, Drizzle ORM (from M1)                                              |
+| Data     | PostgreSQL 18, Drizzle ORM, migrations on start                                   |
 | Auth     | argon2id, JWT + rotating refresh cookie, otplib TOTP, CASL (from M2)              |
 | Services | SMTP via Nodemailer, Mailpit locally (from M5)                                    |
 | Tests    | Vitest, supertest, Testcontainers, Playwright + axe-core                          |
@@ -69,6 +69,7 @@ Code, commits and documentation are in English.
 
 ```bash
 pnpm install
+docker compose -f compose.dev.yaml up -d   # PostgreSQL and Mailpit
 pnpm dev     # API on http://localhost:3000 (docs at /api/docs), web app on http://localhost:5173
 ```
 
@@ -78,6 +79,7 @@ Requirements: Node 22 (`.nvmrc`), pnpm 11.18 (`packageManager`), Docker for the 
 | ------------------ | --------------------------------------------------------- |
 | `pnpm dev`         | the API and the web app in watch mode                     |
 | `pnpm check`       | format check, ESLint, types, unit tests                   |
+| `pnpm test:it`     | integration tests against PostgreSQL (Testcontainers)     |
 | `pnpm test:e2e`    | Playwright, desktop and mobile, with axe                  |
 | `pnpm build`       | builds the schemas, the API and the web app               |
 | `pnpm build:image` | the Docker image tagged `dev`                             |
@@ -93,7 +95,7 @@ effects is in [docs/configuration.md](docs/configuration.md).
 
 ```
 apps/
-  api/              NestJS API: src/<feature>/ modules ★, src/config/env.ts
+  api/              NestJS API: src/<feature>/ modules ★, src/db/schema.ts ★, drizzle/ migrations, openapi.json
   web/              React app: src/routes/ ★, src/features/, src/components/ui/, tests/e2e/
 packages/
   schemas/          Zod contracts shared by both apps ★
@@ -101,6 +103,7 @@ docs/               documentation and adr/
 scripts/            stack-smoke.mjs
 Dockerfile          one image: API + web app
 docker-compose.yml  init, db, mail, app
+compose.dev.yaml    db and mail for `pnpm dev`
 ```
 
 ## Architecture
