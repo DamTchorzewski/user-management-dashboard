@@ -1,6 +1,6 @@
 # Role-based permissions with CASL, shared by the API guard and the UI
 
-Status: accepted
+Status: superseded by [0008](0008-permissions-and-custom-roles.md)
 Date: 2026-12-14
 
 ## Context
