@@ -57,7 +57,7 @@ export async function ensureAdmin(
       " First start: a SuperAdmin was created.",
       ` E-mail:   ${email}`,
       ` Password: ${password}`,
-      " This is shown once. Sign in and change it in Account > Security.",
+      " This is shown once. Sign in and change it on the Account page.",
       "================================================================",
     ].join("\n"),
   );
