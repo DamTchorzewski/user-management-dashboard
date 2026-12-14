@@ -17,9 +17,13 @@ roadmap is in [plan.md](plan.md).
 
 ## Other decisions
 
-| Date       | Decision                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| 2026-12-14 | Repository `User-management-app` renamed to `user-management-dashboard` and rebuilt on top of its history.         |
-| 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki (was MIT, Damian Tchorzewski); `0.x` until the launch checklist. |
-| 2026-12-14 | The committed `users.db` and the Express/SQLite code are removed; the history keeps them.                          |
-| 2026-12-14 | TypeScript pinned to 6.0 while NestJS relies on `emitDecoratorMetadata` (not emitted by the native TypeScript 7).  |
+| Date       | Decision                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Repository `User-management-app` renamed to `user-management-dashboard` and rebuilt on top of its history.           |
+| 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki (was MIT, Damian Tchorzewski); `0.x` until the launch checklist.   |
+| 2026-12-14 | The committed `users.db` and the Express/SQLite code are removed; the history keeps them.                            |
+| 2026-12-14 | TypeScript pinned to 6.0 while NestJS relies on `emitDecoratorMetadata` (not emitted by the native TypeScript 7).    |
+| 2026-12-14 | NestJS 12 is ESM-only: the API is an ES module (`"type": "module"`, `NodeNext`), the schemas package ships ESM only. |
+| 2026-12-14 | `minimumReleaseAge: 0` in pnpm, as in the other products: Dependabot's 7-day cooldown already delays updates.        |
+| 2026-12-14 | No `weekly.yml`: there is no hosted instance to check; images reach GHCR only from a version tag.                    |
+| 2026-12-14 | e2e serves the web app on :4195 (not Vite's 4173) so it never reuses another project's preview server.               |
