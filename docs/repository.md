@@ -71,5 +71,5 @@ gh label create blocker --color 000000 --description "Blocks the release" --forc
 - [ ] **Pull request creation**: _All users_; fork pull requests from first-time contributors need approval to run
       workflows (Settings → Actions → General).
 - [ ] **GHCR package** `user-management-dashboard`: Package settings → Change visibility → **Public**; link it to this repository.
-- [ ] `gitleaks detect` over the whole history is clean.
+- [x] `gitleaks` over the whole history is clean (2026-12-15; CI repeats it on every pull request).
 - [ ] Add Rolegate (user-management-dashboard) to the `DamTchorzewski` profile README.
