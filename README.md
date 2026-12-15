@@ -1,26 +1,24 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
-    <img src="docs/images/banner-light.png" alt="Rolegate: self-hosted admin panel for users, roles, passkeys and an audit trail" width="100%">
-  </picture>
+  <img src="docs/images/logo.svg" alt="" width="56" height="56">
 </p>
 
-<p align="center"><b>Rolegate: users, roles, passkeys and an audit trail for your app or team, on your own server.</b><br>
-Invite people by e-mail, give them roles checked on the server and in the UI, sign in with a passkey or an
-authenticator app, see who changed what, and send signed webhooks. One <code>docker compose up</code>.</p>
+<h1 align="center">Rolegate</h1>
+
+<p align="center"><b>Users, roles, passkeys and an audit trail for your app or team, on your own server.</b><br>
+Invite people by e-mail, give them roles checked on the server and in the UI, sign in with a passkey or an authenticator app, see who changed what, and send signed webhooks. One <code>docker compose up</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/DamTchorzewski/user-management-dashboard/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/user-management-dashboard/ci.yml?branch=develop&style=flat&label=CI"></a>
+  <a href="https://github.com/DamTchorzewski/user-management-dashboard/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/user-management-dashboard/ci.yml?branch=main&style=flat&label=CI"></a>
   <a href="https://github.com/DamTchorzewski/user-management-dashboard/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/DamTchorzewski/user-management-dashboard?style=flat&color=4f46e5&include_prereleases"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4f46e5?style=flat"></a>
-  <img alt="NestJS 12" src="https://img.shields.io/badge/NestJS-12-4f46e5?style=flat">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-4f46e5?style=flat">
-  <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4f46e5?style=flat">
-  <a href="https://github.com/DamTchorzewski/user-management-dashboard/pkgs/container/user-management-dashboard"><img alt="Docker image on GHCR" src="https://img.shields.io/badge/docker-ghcr.io-4f46e5?style=flat&logo=docker&logoColor=white"></a>
+  <a href="https://nestjs.com"><img alt="NestJS 12" src="https://img.shields.io/badge/NestJS-12-4f46e5?style=flat"></a>
+  <a href="https://react.dev"><img alt="React 19" src="https://img.shields.io/badge/React-19-4f46e5?style=flat"></a>
+  <a href="https://www.postgresql.org"><img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4f46e5?style=flat"></a>
+  <a href="https://github.com/DamTchorzewski/user-management-dashboard/pkgs/container/user-management-dashboard"><img alt="docker ghcr.io" src="https://img.shields.io/badge/docker-ghcr.io-4f46e5?style=flat"></a>
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, the audit log diff panel and the role matrix" width="100%">
+  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, the audit log diff panel and the role matrix" width="860">
 </p>
 
 > **Status:** feature-complete for `v1.0.0` on `develop` (2026-12-15), rebuilt from the older Express + SQLite
