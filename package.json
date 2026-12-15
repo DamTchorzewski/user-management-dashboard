@@ -1,6 +1,6 @@
 {
   "name": "user-management-dashboard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export.",
   "author": "DamReboot IT Damian Chabracki",
   "license": "MIT",
