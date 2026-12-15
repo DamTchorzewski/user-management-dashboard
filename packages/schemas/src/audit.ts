@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isoDateTimeSchema, pagedSchema, pageQuerySchema } from "./common";
 import { permissionSchema } from "./roles";
-import { sortListSchema } from "./users";
+import { exportFormats, sortListSchema } from "./users";
 
 /** Every action the audit log records. */
 export const auditActions = [
@@ -29,6 +29,7 @@ export const auditActions = [
   "role.deleted",
   "token.created",
   "token.revoked",
+  "audit.exported",
 ] as const;
 
 export const auditActionSchema = z.enum(auditActions).meta({ id: "AuditAction" });
@@ -82,6 +83,16 @@ export const listAuditQuerySchema = pageQuerySchema
   .meta({ id: "ListAuditQuery" });
 
 export type ListAuditQuery = z.infer<typeof listAuditQuerySchema>;
+
+/** The filtered log as a file: the same filters and sort as the list, no paging. */
+export const exportAuditQuerySchema = auditFiltersSchema
+  .extend({
+    sort: sortListSchema(["createdAt", "action"] as const, "createdAt:desc"),
+    format: z.enum(exportFormats).default("csv"),
+  })
+  .meta({ id: "ExportAuditQuery" });
+
+export type ExportAuditQuery = z.infer<typeof exportAuditQuerySchema>;
 
 export const auditPageSchema = pagedSchema(auditEntrySchema).meta({ id: "AuditPage" });
 

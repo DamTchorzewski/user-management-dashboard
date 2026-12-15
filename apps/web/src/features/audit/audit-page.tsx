@@ -1,6 +1,6 @@
 import { type AuditEntry, auditActions, auditPageSchema } from "@umd/schemas";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Download } from "lucide-react";
 import { Fragment, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Alert } from "@/components/ui/alert";
@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { formatDate } from "@/features/users/users-page";
-import { api, queryString } from "@/lib/api";
+import { toast } from "@/components/ui/toast";
+import { api, downloadFile, queryString } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 function show(value: unknown): string {
@@ -95,6 +96,20 @@ export function AuditPage() {
       <PageHeader
         title="Audit log"
         description="Every change and sign-in, newest first. Entries cannot be edited or deleted."
+        actions={(["csv", "json"] as const).map((format) => (
+          <Button
+            key={format}
+            variant="outline"
+            onClick={() =>
+              void downloadFile(
+                `/audit/export${queryString({ ...filters, format })}`,
+                `audit-log.${format}`,
+              ).catch((error: Error) => toast(error.message, "error"))
+            }
+          >
+            <Download aria-hidden /> {format.toUpperCase()}
+          </Button>
+        ))}
       />
       <form
         role="search"
