@@ -9,8 +9,8 @@ its files. The settings are **owner steps**: work through the checklist in order
 | Field       | Value                                                                                                                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Visibility  | **public**: kept public during the rebuild by the owner's decision (2026-12-15), see [decisions.md](decisions.md)                                                                                                                                         |
-| Description | Rolegate: self-hosted user management console: invitations, RBAC permission matrix, passkeys and TOTP 2FA, scoped API keys, webhooks and a visual audit log. NestJS + React + PostgreSQL.                                                                 |
-| Website     | the documentation until a public demo exists (1.x)                                                                                                                                                                                                        |
+| Description | Self-hosted user management console with RBAC, passkeys and 2FA, API keys and an audit log. NestJS, React and PostgreSQL.                                                                                                                                 |
+| Website     | `https://github.com/DamTchorzewski/user-management-dashboard/blob/main/docs/deployment.md`                                                                                                                                                                |
 | Topics      | `user-management`, `iam`, `rbac`, `admin-dashboard`, `audit-log`, `passkeys`, `webauthn`, `two-factor-authentication`, `self-hosted`, `docker`, `nestjs`, `react`, `typescript`, `postgresql`, `drizzle-orm`, `tanstack-table`, `zod`, `open-source` (18) |
 | License     | MIT, DamReboot IT Damian Chabracki                                                                                                                                                                                                                        |
 
@@ -18,7 +18,7 @@ The repository was renamed from `User-management-app` on 2026-12-14. Description
 Rolegate name and the v1.1 features):
 
 ```bash
-gh repo edit DamTchorzewski/user-management-dashboard --description "Rolegate: self-hosted user management console: invitations, RBAC permission matrix, passkeys and TOTP 2FA, scoped API keys, webhooks and a visual audit log. NestJS + React + PostgreSQL."
+gh repo edit DamTchorzewski/user-management-dashboard --description "Self-hosted user management console with RBAC, passkeys and 2FA, API keys and an audit log. NestJS, React and PostgreSQL."
 gh repo edit DamTchorzewski/user-management-dashboard --add-topic user-management,iam,rbac,admin-dashboard,audit-log,passkeys,webauthn,two-factor-authentication,self-hosted,docker,nestjs,react,typescript,postgresql,drizzle-orm,tanstack-table,zod,open-source
 ```
 
