@@ -4,7 +4,7 @@ import { SUPERADMIN } from "@umd/schemas";
 import argon2 from "argon2";
 import { count, eq, like } from "drizzle-orm";
 import { type Database } from "../db/database.js";
-import { auditLogs, loginAttempts, roles, users } from "../db/schema.js";
+import { auditLogs, loginAttempts, passkeys, roles, users } from "../db/schema.js";
 
 const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
@@ -200,6 +200,11 @@ export async function seedSampleData(
             ),
           )
         : null;
+    // Sample sign-in protection, so the adoption numbers are not empty. These users have no password, so the
+    // flags only feed the overview; the passkeys below have no usable key.
+    const protectionRoll = status === "active" ? random() : 1;
+    const totpEnabledAt = protectionRoll < 0.5 ? createdAt : null;
+    const passkeyCount = protectionRoll < 0.3 ? 1 + Math.floor(random() * 2) : 0;
     return {
       email:
         `${first}.${last}${index >= FIRST.length ? index : ""}`
@@ -211,10 +216,25 @@ export async function seedSampleData(
       createdAt,
       updatedAt: createdAt,
       lastLoginAt,
+      totpEnabledAt,
+      passkeyCount,
       deletedAt: status === "deleted" ? new Date(now.getTime() - random() * 10 * day) : null,
     };
   });
   const inserted = await db.insert(users).values(rows).onConflictDoNothing().returning();
+  const samplePasskeys = inserted.flatMap((user) =>
+    Array.from({ length: user.passkeyCount }, (_, n) => ({
+      userId: user.id,
+      credentialId: `sample-${user.id}-${n}`,
+      publicKey: "sample",
+      deviceType: n === 0 ? "multiDevice" : "singleDevice",
+      backedUp: n === 0,
+      transports: n === 0 ? ["internal", "hybrid"] : ["usb"],
+      name: n === 0 ? "Phone" : "Security key",
+      createdAt: user.createdAt,
+    })),
+  );
+  if (samplePasskeys.length > 0) await db.insert(passkeys).values(samplePasskeys);
   await db.insert(auditLogs).values(
     inserted.map((user) => ({
       action: "user.invited",
