@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="docs/images/logo.svg" alt="" width="56" height="56">
-</p>
-
-<h1 align="center">Rolegate</h1>
+<h1 align="center"><img src="docs/images/logo.svg" alt="" width="40" height="40" align="absmiddle"> Rolegate</h1>
 
 <p align="center"><b>Users, roles, passkeys and an audit trail for your app or team, on your own server.</b><br>
 Invite people by e-mail, give them roles checked on the server and in the UI, sign in with a passkey or an authenticator app, see who changed what, and send signed webhooks. One <code>docker compose up</code>.</p>
