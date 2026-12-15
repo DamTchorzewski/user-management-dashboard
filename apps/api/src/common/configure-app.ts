@@ -40,6 +40,20 @@ export function configureApp(app: INestApplication): void {
       xFrameOptions: { action: "sameorigin" },
     }),
   );
+  // Helmet has no Permissions-Policy: the app needs no camera, microphone, location, payment or USB.
+  app.use(
+    (
+      _request: unknown,
+      response: { setHeader(name: string, value: string): void },
+      next: () => void,
+    ) => {
+      response.setHeader(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+      );
+      next();
+    },
+  );
   app.use(cookieParser());
   app.use(requestContextMiddleware);
   app.enableShutdownHooks();

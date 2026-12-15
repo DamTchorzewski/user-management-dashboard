@@ -50,6 +50,7 @@ import {
   UserPageDto,
 } from "./users.dto.js";
 import { UsersService } from "./users.service.js";
+import { csvSafe } from "../common/csv-safe.js";
 
 const CSV_COLUMNS = [
   "id",
@@ -96,7 +97,7 @@ export class UsersController {
       response.write(stringify([[...CSV_COLUMNS]]));
       for await (const page of this.users.exportRows(query)) {
         response.write(
-          stringify(page.map((user) => CSV_COLUMNS.map((column) => user[column] ?? ""))),
+          stringify(page.map((user) => CSV_COLUMNS.map((column) => csvSafe(user[column])))),
         );
         total += page.length;
       }
