@@ -3,6 +3,7 @@ import { type AuditAction, auditResourceTypes } from "@umd/schemas";
 import { requestContext } from "../common/request-context.js";
 import { DATABASE, type Database, type Executor } from "../db/database.js";
 import { auditLogs } from "../db/schema.js";
+import { enqueueWebhookDeliveries } from "../webhooks/webhook-outbox.js";
 
 /** Fields never written to the log, whatever a caller passes (ADR 0006). */
 const SECRET_FIELDS = new Set([
@@ -12,6 +13,7 @@ const SECRET_FIELDS = new Set([
   "codeHash",
   "password",
   "secret",
+  "publicKey",
 ]);
 
 function clean(record: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
@@ -44,17 +46,31 @@ export class AuditService {
 
   async record(input: AuditInput, executor: Executor = this.db): Promise<void> {
     const context = requestContext();
-    await executor.insert(auditLogs).values({
-      action: input.action,
-      actorId: input.actorId !== undefined ? input.actorId : (context.auth?.user.id ?? null),
-      impersonatorId: context.auth?.impersonatorId ?? null,
-      resourceType: input.resourceType,
-      resourceId: input.resourceId ?? null,
-      resourceLabel: input.resourceLabel ?? null,
-      ip: context.ip || null,
-      userAgent: context.userAgent || null,
-      before: clean(input.before),
-      after: clean(input.after),
+    const [row] = await executor
+      .insert(auditLogs)
+      .values({
+        action: input.action,
+        actorId: input.actorId !== undefined ? input.actorId : (context.auth?.user.id ?? null),
+        impersonatorId: context.auth?.impersonatorId ?? null,
+        resourceType: input.resourceType,
+        resourceId: input.resourceId ?? null,
+        resourceLabel: input.resourceLabel ?? null,
+        ip: context.ip || null,
+        userAgent: context.userAgent || null,
+        before: clean(input.before),
+        after: clean(input.after),
+      })
+      .returning();
+    // Webhooks get the same event in the same transaction (outbox, ADR 0006).
+    await enqueueWebhookDeliveries(executor, {
+      id: row!.id,
+      event: row!.action,
+      createdAt: row!.createdAt.toISOString(),
+      actor: row!.actorId ? { id: row!.actorId } : null,
+      impersonator: row!.impersonatorId ? { id: row!.impersonatorId } : null,
+      resource: { type: row!.resourceType, id: row!.resourceId, label: row!.resourceLabel },
+      before: row!.before ?? null,
+      after: row!.after ?? null,
     });
   }
 }

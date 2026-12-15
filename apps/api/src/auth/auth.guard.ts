@@ -9,7 +9,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { hasAll, type Permission, SUPERADMIN } from "@umd/schemas";
 import { and, eq, gt, isNull } from "drizzle-orm";
-import { type Request } from "express";
+import { type Request, type Response } from "express";
 import { requestContext } from "../common/request-context.js";
 import { DATABASE, type Database } from "../db/database.js";
 import { sessions } from "../db/schema.js";
@@ -49,6 +49,7 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException("This account cannot sign in.");
 
     requestContext().auth = auth;
+    if (auth.tokenId) this.logTokenUse(auth.tokenId, request, context.switchToHttp().getResponse());
 
     if (
       this.reflector.getAllAndOverride<boolean>(SESSION_ONLY, targets) &&
@@ -63,6 +64,21 @@ export class AuthGuard implements CanActivate {
       throw new ForbiddenException("You do not have permission to do this.");
     }
     return true;
+  }
+
+  /** The key's usage log: one row per request, written when the answer is sent (with its status). */
+  private logTokenUse(tokenId: string, request: Request, response: Response): void {
+    const ip = requestContext().ip;
+    response.once("finish", () => {
+      void this.accessTokens
+        .recordUse(tokenId, {
+          method: request.method,
+          path: request.originalUrl.split("?")[0] ?? "",
+          status: response.statusCode,
+          ip,
+        })
+        .catch(() => undefined);
+    });
   }
 
   private async fromJwt(token: string): Promise<AuthContext | null> {
@@ -119,6 +135,7 @@ export class AuthGuard implements CanActivate {
       method: "token",
       sessionId: null,
       impersonatorId: null,
+      tokenId: found.tokenId,
     };
   }
 }

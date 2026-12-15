@@ -6,6 +6,7 @@ import { AuthController } from "./auth.controller.js";
 import { AuthGuard } from "./auth.guard.js";
 import { AuthService } from "./auth.service.js";
 import { JwtService } from "./jwt.service.js";
+import { PasskeysService } from "./passkeys.service.js";
 import { PasswordService } from "./password.service.js";
 import { AUTH_KEYS, loadAuthKeys } from "./secrets.js";
 import { TwoFactorService } from "./two-factor.service.js";
@@ -19,9 +20,10 @@ import { TwoFactorService } from "./two-factor.service.js";
     PasswordService,
     TwoFactorService,
     AuthService,
+    PasskeysService,
     AccessTokensService,
     AuthGuard,
   ],
-  exports: [AuthService, AccessTokensService, JwtService, PasswordService, AuthGuard],
+  exports: [AUTH_KEYS, AuthService, AccessTokensService, JwtService, PasswordService, AuthGuard],
 })
 export class AuthModule {}

@@ -35,6 +35,16 @@ const envSchema = z.object({
   AUTH_RATE_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(10)),
   /** Number of reverse proxies in front of the app, for the client IP (`trust proxy` of Express). */
   TRUST_PROXY: z.preprocess(emptyToUndefined, z.coerce.number().int().min(0).default(0)),
+  /** WebAuthn relying party ID (passkeys): a domain. Default: the host name of APP_URL. */
+  WEBAUTHN_RP_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+  /** Lets webhooks call private, loopback and link-local addresses (a webhook receiver on the same network). */
+  WEBHOOK_ALLOW_PRIVATE: z.preprocess(
+    emptyToUndefined,
+    z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+  ),
   /** E-mail of the SuperAdmin created on the first start of an empty database. */
   ADMIN_EMAIL: z.preprocess(emptyToUndefined, z.email().default("admin@example.com")),
   /** Adds sample users, audit entries and failed sign-ins on the first start (docker compose sets it). */

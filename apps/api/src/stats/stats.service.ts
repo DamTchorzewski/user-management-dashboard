@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { type StatsOverview } from "@umd/schemas";
 import { and, count, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { DATABASE, type Database } from "../db/database.js";
-import { loginAttempts, roles, users } from "../db/schema.js";
+import { auditLogs, loginAttempts, roles, users } from "../db/schema.js";
 
 const DAY = 86_400_000;
 
@@ -24,6 +24,8 @@ export class StatsService {
       roleSplit,
       [failed24h],
       recentFailed,
+      [security],
+      hourly,
     ] = await Promise.all([
       this.db.select({ status: users.status, total: count() }).from(users).groupBy(users.status),
       this.db
@@ -63,7 +65,38 @@ export class StatsService {
         .where(eq(loginAttempts.success, false))
         .orderBy(desc(loginAttempts.createdAt))
         .limit(8),
+      this.db
+        .select({
+          active: count(),
+          twoFactor: sql<number>`cast(count(*) filter (where ${users.totpEnabledAt} is not null) as int)`,
+          passkey: sql<number>`cast(count(*) filter (where ${users.passkeyCount} > 0) as int)`,
+          protected: sql<number>`cast(count(*) filter (where ${users.totpEnabledAt} is not null or ${users.passkeyCount} > 0) as int)`,
+        })
+        .from(users)
+        .where(eq(users.status, "active")),
+      this.db
+        .select({
+          hour: sql<string>`to_char(date_trunc('hour', ${auditLogs.createdAt} at time zone 'UTC'), 'YYYY-MM-DD"T"HH24')`,
+          total: count(),
+        })
+        .from(auditLogs)
+        .where(
+          gte(
+            auditLogs.createdAt,
+            new Date(now.getTime() - 23 * 3_600_000 - (now.getTime() % 3_600_000)),
+          ),
+        )
+        .groupBy(sql`1`),
     ]);
+    const perHour = new Map(hourly.map((row) => [row.hour, row.total]));
+    const currentHour = now.getTime() - (now.getTime() % 3_600_000);
+    const hours = Array.from({ length: 24 }, (_, index) => {
+      const start = new Date(currentHour - (23 - index) * 3_600_000);
+      return {
+        hour: start.toISOString(),
+        count: perHour.get(start.toISOString().slice(0, 13)) ?? 0,
+      };
+    });
     const byStatus = Object.fromEntries(statuses.map((row) => [row.status, row.total]));
     const perDay = new Map(daily.map((row) => [row.date, row.total]));
     const days = Array.from({ length: 30 }, (_, index) => {
@@ -82,6 +115,16 @@ export class StatsService {
         last30Days: last30?.total ?? 0,
         previous30Days: previous30?.total ?? 0,
         daily: days,
+      },
+      security: {
+        activeUsers: security?.active ?? 0,
+        twoFactorUsers: Number(security?.twoFactor ?? 0),
+        passkeyUsers: Number(security?.passkey ?? 0),
+        protectedUsers: Number(security?.protected ?? 0),
+      },
+      audit: {
+        last24Hours: hours.reduce((total, hour) => total + hour.count, 0),
+        hourly: hours,
       },
       roles: roleSplit.map((row) => ({ key: row.key, name: row.name, count: Number(row.total) })),
       failedLogins: {

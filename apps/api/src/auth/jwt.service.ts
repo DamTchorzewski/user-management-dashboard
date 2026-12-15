@@ -13,7 +13,7 @@ export interface AccessClaims {
   imp?: string;
 }
 
-/** HS256 tokens: `access` for API calls, `2fa` between the password and the code step. */
+/** HS256 tokens: `access` for API calls, `2fa` between the password and the code step, WebAuthn challenges. */
 @Injectable()
 export class JwtService {
   constructor(@Inject(AUTH_KEYS) private readonly keys: AuthKeys) {}
@@ -52,6 +52,25 @@ export class JwtService {
 
   async verifyChallenge(token: string): Promise<string | null> {
     return (await this.verify(token, "2fa"))?.sub ?? null;
+  }
+
+  /** A WebAuthn challenge for one purpose, bound to a user when there is one (registration). */
+  signWebAuthn(purpose: "register" | "login", challenge: string, userId?: string): Promise<string> {
+    const jwt = new SignJWT({ typ: `webauthn-${purpose}`, chal: challenge })
+      .setProtectedHeader({ alg: "HS256" })
+      .setIssuedAt()
+      .setExpirationTime(`${CHALLENGE_SECONDS}s`);
+    if (userId) jwt.setSubject(userId);
+    return jwt.sign(this.keys.jwt);
+  }
+
+  async verifyWebAuthn(
+    purpose: "register" | "login",
+    token: string,
+  ): Promise<{ challenge: string; userId: string | null } | null> {
+    const payload = await this.verify(token, `webauthn-${purpose}`);
+    if (!payload || typeof payload.chal !== "string") return null;
+    return { challenge: payload.chal, userId: payload.sub ?? null };
   }
 
   private async verify(token: string, typ: string) {

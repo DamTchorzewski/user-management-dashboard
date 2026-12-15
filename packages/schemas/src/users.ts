@@ -32,6 +32,7 @@ export const userSchema = z
     role: z.string().describe("Key of the user's role."),
     status: userStatusSchema,
     twoFactorEnabled: z.boolean(),
+    passkeyCount: z.number().int().nonnegative().describe("Registered passkeys (WebAuthn)."),
     lastLoginAt: isoDateTimeSchema.nullable(),
     createdAt: isoDateTimeSchema,
     updatedAt: isoDateTimeSchema,

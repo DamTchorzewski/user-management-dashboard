@@ -24,6 +24,7 @@ import {
   type InvitationInfo,
   type LoginResult,
   type Me,
+  type PasskeyOptions,
   type PasswordStrength,
   type SessionToken,
 } from "@umd/schemas";
@@ -39,6 +40,8 @@ import {
   LoginResultDto,
   LoginTwoFactorDto,
   MeDto,
+  PasskeyLoginDto,
+  PasskeyOptionsDto,
   PasswordCheckDto,
   PasswordStrengthDto,
   ResetPasswordDto,
@@ -46,6 +49,7 @@ import {
 } from "./auth.dto.js";
 import { ACCESS_TOKEN_SECONDS, AuthService, type IssuedSession } from "./auth.service.js";
 import { CurrentAuth, Public } from "./decorators.js";
+import { PasskeysService } from "./passkeys.service.js";
 import {
   assertSameOrigin,
   clearRefreshCookie,
@@ -68,7 +72,10 @@ function signedIn(response: Response, session: IssuedSession): SessionToken {
 @ApiTooManyRequestsResponse({ type: ErrorResponseDto })
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly passkeys: PasskeysService,
+  ) {}
 
   @Public()
   @AuthThrottle()
@@ -101,6 +108,33 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionToken> {
     return signedIn(response, await this.auth.loginTwoFactor(body));
+  }
+
+  @Public()
+  @AuthThrottle()
+  @Post("passkey/options")
+  @HttpCode(200)
+  @ApiOkResponse({ type: PasskeyOptionsDto, description: "For navigator.credentials.get()." })
+  @ZodSerializerDto(PasskeyOptionsDto)
+  passkeyOptions(): Promise<PasskeyOptions> {
+    return this.passkeys.loginOptions();
+  }
+
+  @Public()
+  @AuthThrottle()
+  @Post("passkey")
+  @HttpCode(200)
+  @ApiOkResponse({
+    type: SessionTokenDto,
+    description: "Signed in with a passkey (no password or code).",
+  })
+  @ApiUnauthorizedResponse({ type: ErrorResponseDto })
+  @ZodSerializerDto(SessionTokenDto)
+  async loginPasskey(
+    @Body() body: PasskeyLoginDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<SessionToken> {
+    return signedIn(response, await this.passkeys.login(body));
   }
 
   @Public()

@@ -15,6 +15,7 @@ import { MailModule } from "./mail/mail.module.js";
 import { RolesModule } from "./roles/roles.module.js";
 import { StatsModule } from "./stats/stats.module.js";
 import { UsersModule } from "./users/users.module.js";
+import { WebhooksModule } from "./webhooks/webhooks.module.js";
 
 /** The built web app, next to the API in the repository and in the image (ADR 0007). */
 export const webDistDir = join(import.meta.dirname, "..", "..", "web", "dist");
@@ -36,6 +37,7 @@ function webApp(): DynamicModule[] {
     UsersModule,
     RolesModule,
     StatsModule,
+    WebhooksModule,
     ...webApp(),
   ],
   providers: [

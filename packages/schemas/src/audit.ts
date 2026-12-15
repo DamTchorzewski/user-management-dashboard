@@ -16,6 +16,9 @@ export const auditActions = [
   "auth.two_factor_disabled",
   "auth.recovery_codes_regenerated",
   "auth.session_revoked",
+  "auth.passkey_added",
+  "auth.passkey_renamed",
+  "auth.passkey_removed",
   "user.created",
   "user.invited",
   "user.invitation_accepted",
@@ -29,6 +32,10 @@ export const auditActions = [
   "role.deleted",
   "token.created",
   "token.revoked",
+  "webhook.created",
+  "webhook.updated",
+  "webhook.deleted",
+  "webhook.secret_rotated",
   "audit.exported",
 ] as const;
 
@@ -36,7 +43,15 @@ export const auditActionSchema = z.enum(auditActions).meta({ id: "AuditAction" }
 
 export type AuditAction = z.infer<typeof auditActionSchema>;
 
-export const auditResourceTypes = ["user", "role", "session", "token", "system"] as const;
+export const auditResourceTypes = [
+  "user",
+  "role",
+  "session",
+  "token",
+  "passkey",
+  "webhook",
+  "system",
+] as const;
 
 export const jsonObjectSchema = z.record(z.string(), z.unknown());
 
@@ -129,6 +144,18 @@ export const statsOverviewSchema = z
       daily: z.array(z.object({ date: z.iso.date(), count: z.number().int() })),
     }),
     roles: z.array(z.object({ key: z.string(), name: z.string(), count: z.number().int() })),
+    security: z.object({
+      activeUsers: z.number().int(),
+      twoFactorUsers: z.number().int().describe("Active users with TOTP on."),
+      passkeyUsers: z.number().int().describe("Active users with at least one passkey."),
+      protectedUsers: z.number().int().describe("Active users with TOTP or a passkey."),
+    }),
+    audit: z.object({
+      last24Hours: z.number().int(),
+      hourly: z
+        .array(z.object({ hour: isoDateTimeSchema, count: z.number().int() }))
+        .describe("The last 24 hours, oldest first."),
+    }),
     failedLogins: z.object({
       last24Hours: z.number().int(),
       recent: z.array(
@@ -154,6 +181,11 @@ export const accessTokenSchema = z
     expiresAt: isoDateTimeSchema.nullable(),
     lastUsedAt: isoDateTimeSchema.nullable(),
     createdAt: isoDateTimeSchema,
+    uses30Days: z
+      .number()
+      .int()
+      .nonnegative()
+      .describe("Requests made with it in the last 30 days."),
   })
   .meta({ id: "AccessToken" });
 
@@ -179,3 +211,21 @@ export const createdAccessTokenSchema = z
   .meta({ id: "CreatedAccessToken" });
 
 export type CreatedAccessToken = z.infer<typeof createdAccessTokenSchema>;
+
+/** One request made with an access token (kept 90 days). */
+export const accessTokenUseSchema = z
+  .object({
+    id: z.uuid(),
+    createdAt: isoDateTimeSchema,
+    method: z.string(),
+    path: z.string(),
+    status: z.number().int(),
+    ip: z.string().nullable(),
+  })
+  .meta({ id: "AccessTokenUse" });
+
+export type AccessTokenUse = z.infer<typeof accessTokenUseSchema>;
+
+export const accessTokenUseListSchema = z
+  .array(accessTokenUseSchema)
+  .meta({ id: "AccessTokenUseList" });

@@ -1,9 +1,9 @@
 import "reflect-metadata";
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module.js";
-import { API_PREFIX, buildOpenApi, configureApp } from "./common/configure-app.js";
+import { setupApiDocs } from "./common/api-docs.js";
+import { buildOpenApi, configureApp } from "./common/configure-app.js";
 import { loadEnv } from "./config/env.js";
 import { DATABASE, type Database, runMigrations } from "./db/database.js";
 import { ensureAdmin, seedSampleData } from "./seed/seed.js";
@@ -23,9 +23,7 @@ async function bootstrap(): Promise<void> {
     // The Vite dev server runs on another port; production serves the web app from this origin.
     app.enableCors({ origin: env.APP_URL, credentials: true });
   }
-  SwaggerModule.setup(`${API_PREFIX}/docs`, app, () => buildOpenApi(app), {
-    jsonDocumentUrl: `${API_PREFIX}/docs-json`,
-  });
+  setupApiDocs(app, () => buildOpenApi(app));
   await app.listen(env.PORT);
 }
 

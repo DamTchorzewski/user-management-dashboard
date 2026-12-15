@@ -1,6 +1,13 @@
 import {
   acceptInvitationSchema,
   accessTokenListSchema,
+  accessTokenUseListSchema,
+  passkeyListSchema,
+  passkeyLoginSchema,
+  passkeyOptionsSchema,
+  passkeySchema,
+  registerPasskeySchema,
+  renamePasskeySchema,
   changePasswordSchema,
   createAccessTokenSchema,
   createdAccessTokenSchema,
@@ -45,3 +52,10 @@ export class PasswordStrengthDto extends createZodDto(passwordStrengthSchema) {}
 export class AccessTokenListDto extends createZodDto(accessTokenListSchema) {}
 export class CreateAccessTokenDto extends createZodDto(createAccessTokenSchema) {}
 export class CreatedAccessTokenDto extends createZodDto(createdAccessTokenSchema) {}
+export class AccessTokenUseListDto extends createZodDto(accessTokenUseListSchema) {}
+export class PasskeyDto extends createZodDto(passkeySchema) {}
+export class PasskeyListDto extends createZodDto(passkeyListSchema) {}
+export class PasskeyOptionsDto extends createZodDto(passkeyOptionsSchema) {}
+export class RegisterPasskeyDto extends createZodDto(registerPasskeySchema) {}
+export class RenamePasskeyDto extends createZodDto(renamePasskeySchema) {}
+export class PasskeyLoginDto extends createZodDto(passkeyLoginSchema) {}

@@ -2,7 +2,13 @@ import { z } from "zod";
 import { isoDateTimeSchema } from "./common";
 
 /** Every permission the API checks (ADR 0008). A role holds any subset; SuperAdmin holds all of them. */
-export const permissions = ["users:read", "users:write", "audit:read", "roles:manage"] as const;
+export const permissions = [
+  "users:read",
+  "users:write",
+  "audit:read",
+  "roles:manage",
+  "webhooks:manage",
+] as const;
 
 export const permissionSchema = z.enum(permissions).meta({ id: "Permission" });
 
@@ -14,6 +20,7 @@ export const permissionLabels: Record<Permission, string> = {
   "users:write": "Invite, edit, suspend and delete users",
   "audit:read": "See the audit log and the dashboard",
   "roles:manage": "Create and change roles",
+  "webhooks:manage": "Create, change and test webhooks, see their deliveries",
 };
 
 /** Key of the role that holds every permission and may impersonate. */
@@ -124,3 +131,96 @@ export function canGrantRole(
   if (roleKey === SUPERADMIN) return actor.roleKey === SUPERADMIN;
   return hasAll(actor.permissions, rolePermissions);
 }
+
+/** Resources of the permission matrix (roles × resources × create/read/update/delete). */
+export const matrixResources = ["users", "roles", "audit", "webhooks"] as const;
+
+export type MatrixResource = (typeof matrixResources)[number];
+
+export const crudActions = ["create", "read", "update", "delete"] as const;
+
+export type CrudAction = (typeof crudActions)[number];
+
+/**
+ * Which permission grants each cell of the matrix; a missing cell does not exist (the audit log is append-only).
+ * The matrix is a view of the permissions the API checks, not a second set of rules.
+ */
+export const permissionMatrix: Record<MatrixResource, Partial<Record<CrudAction, Permission>>> = {
+  users: {
+    create: "users:write",
+    read: "users:read",
+    update: "users:write",
+    delete: "users:write",
+  },
+  roles: {
+    create: "roles:manage",
+    read: "users:read",
+    update: "roles:manage",
+    delete: "roles:manage",
+  },
+  audit: { read: "audit:read" },
+  webhooks: {
+    create: "webhooks:manage",
+    read: "webhooks:manage",
+    update: "webhooks:manage",
+    delete: "webhooks:manage",
+  },
+};
+
+export const matrixResourceLabels: Record<MatrixResource, string> = {
+  users: "Users",
+  roles: "Roles",
+  audit: "Audit log",
+  webhooks: "Webhooks",
+};
+
+export const matrixCellSchema = z.object({
+  resource: z.enum(matrixResources),
+  action: z.enum(crudActions),
+  permission: permissionSchema,
+  allowed: z.boolean(),
+});
+
+export type MatrixCell = z.infer<typeof matrixCellSchema>;
+
+/** Every existing cell of the matrix for a set of held permissions. */
+export function matrixFor(held: readonly string[]): MatrixCell[] {
+  return matrixResources.flatMap((resource) =>
+    crudActions.flatMap((action) => {
+      const permission = permissionMatrix[resource][action];
+      return permission
+        ? [{ resource, action, permission, allowed: held.includes(permission) }]
+        : [];
+    }),
+  );
+}
+
+/** What one user may do: their role's matrix, and what each of their live tokens narrows it to. */
+export const simulationSchema = z
+  .object({
+    user: z.object({
+      id: z.uuid(),
+      name: z.string(),
+      email: z.string(),
+      role: z.string(),
+      roleName: z.string(),
+      status: z.string(),
+    }),
+    canSignIn: z.boolean().describe("Only an active user can sign in or use a token."),
+    permissions: z.array(permissionSchema),
+    matrix: z.array(matrixCellSchema),
+    canImpersonate: z.boolean(),
+    managesSuperAdmins: z.boolean(),
+    tokens: z.array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        prefix: z.string(),
+        expiresAt: isoDateTimeSchema.nullable(),
+        permissions: z.array(permissionSchema).describe("Scopes the owner still holds."),
+      }),
+    ),
+  })
+  .meta({ id: "Simulation" });
+
+export type Simulation = z.infer<typeof simulationSchema>;

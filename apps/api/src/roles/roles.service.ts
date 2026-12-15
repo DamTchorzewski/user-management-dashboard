@@ -10,14 +10,18 @@ import {
   builtInRoles,
   type CreateRole,
   hasAll,
+  matrixFor,
   type RoleInfo,
+  type Simulation,
+  SUPERADMIN,
   type UpdateRole,
 } from "@umd/schemas";
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { AuditService } from "../audit/audit.service.js";
 import { type AuthContext } from "../auth/auth-context.js";
 import { DATABASE, type Database } from "../db/database.js";
-import { type RoleRow, roles, users } from "../db/schema.js";
+import { loadPrincipal } from "../auth/principal.js";
+import { accessTokens, type RoleRow, roles, users } from "../db/schema.js";
 
 const builtInOrder = builtInRoles.map((role) => role.key as string);
 
@@ -49,6 +53,49 @@ export class RolesService {
     @Inject(DATABASE) private readonly db: Database,
     private readonly audit: AuditService,
   ) {}
+
+  /** "Simulate as user X": what the user's role allows, cell by cell, and what each of their live tokens keeps. */
+  async simulate(userId: string): Promise<Simulation> {
+    const principal = await loadPrincipal(this.db, userId);
+    if (!principal) throw new NotFoundException("User not found.");
+    const { user, role } = principal;
+    const canSignIn = user.status === "active";
+    const held = canSignIn ? principal.permissions : [];
+    const now = new Date();
+    const tokens = await this.db
+      .select()
+      .from(accessTokens)
+      .where(
+        and(
+          eq(accessTokens.userId, userId),
+          isNull(accessTokens.revokedAt),
+          or(isNull(accessTokens.expiresAt), gt(accessTokens.expiresAt, now)),
+        ),
+      )
+      .orderBy(asc(accessTokens.createdAt));
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: role.key,
+        roleName: role.name,
+        status: user.status,
+      },
+      canSignIn,
+      permissions: held,
+      matrix: matrixFor(held),
+      canImpersonate: canSignIn && role.key === SUPERADMIN,
+      managesSuperAdmins: canSignIn && role.key === SUPERADMIN,
+      tokens: tokens.map((token) => ({
+        id: token.id,
+        name: token.name,
+        prefix: token.prefix,
+        expiresAt: token.expiresAt?.toISOString() ?? null,
+        permissions: held.filter((permission) => token.scopes.includes(permission)),
+      })),
+    };
+  }
 
   async list(): Promise<RoleInfo[]> {
     const rows = await this.db
