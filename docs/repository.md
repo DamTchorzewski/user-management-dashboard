@@ -6,19 +6,20 @@ its files. The settings are **owner steps**: work through the checklist in order
 
 ## Identity
 
-| Field       | Value                                                                                                                                                                                                          |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visibility  | **public**: kept public during the rebuild by the owner's decision (2026-12-15), see [decisions.md](decisions.md)                                                                                              |
-| Description | Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export. NestJS + React + PostgreSQL.                                                             |
-| Website     | the documentation until a public demo exists (1.x)                                                                                                                                                             |
-| Topics      | `nestjs`, `react`, `typescript`, `postgresql`, `drizzle-orm`, `zod`, `rbac`, `casl`, `audit-log`, `two-factor-authentication`, `admin-dashboard`, `user-management`, `tanstack-table`, `docker`, `self-hosted` |
-| License     | MIT, DamReboot IT Damian Chabracki                                                                                                                                                                             |
+| Field       | Value                                                                                                                                                                                                                                                             |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visibility  | **public**: kept public during the rebuild by the owner's decision (2026-12-15), see [decisions.md](decisions.md)                                                                                                                                                 |
+| Description | Rolegate: self-hosted user management console: invitations, RBAC permission matrix, passkeys and TOTP 2FA, scoped API keys, webhooks and a visual audit log. NestJS + React + PostgreSQL.                                                                         |
+| Website     | the documentation until a public demo exists (1.x)                                                                                                                                                                                                                |
+| Topics      | `user-management`, `iam`, `rbac`, `admin-dashboard`, `audit-log`, `passkeys`, `webauthn`, `two-factor-authentication`, `self-hosted`, `docker`, `nestjs`, `react`, `typescript`, `postgresql`, `drizzle-orm`, `casl`, `tanstack-table`, `zod`, `open-source` (19) |
+| License     | MIT, DamReboot IT Damian Chabracki                                                                                                                                                                                                                                |
 
-The repository was renamed from `User-management-app` on 2026-12-14. Description and topics:
+The repository was renamed from `User-management-app` on 2026-12-14. Description and topics, set on 2026-12-15 (the
+Rolegate name and the v1.1 features):
 
 ```bash
-gh repo edit DamTchorzewski/user-management-dashboard --description "Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export. NestJS + React + PostgreSQL."
-gh repo edit DamTchorzewski/user-management-dashboard --add-topic nestjs,react,typescript,postgresql,drizzle-orm,zod,rbac,casl,audit-log,two-factor-authentication,admin-dashboard,user-management,tanstack-table,docker,self-hosted
+gh repo edit DamTchorzewski/user-management-dashboard --description "Rolegate: self-hosted user management console: invitations, RBAC permission matrix, passkeys and TOTP 2FA, scoped API keys, webhooks and a visual audit log. NestJS + React + PostgreSQL."
+gh repo edit DamTchorzewski/user-management-dashboard --add-topic user-management,iam,rbac,admin-dashboard,audit-log,passkeys,webauthn,two-factor-authentication,self-hosted,docker,nestjs,react,typescript,postgresql,drizzle-orm,casl,tanstack-table,zod,open-source
 ```
 
 ## Checklist: now
