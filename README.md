@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
-    <img src="docs/images/banner-light.png" alt="User Management Dashboard: self-hosted admin panel for users, roles and an audit trail" width="100%">
+    <img src="docs/images/banner-light.png" alt="Rolegate: self-hosted admin panel for users, roles, passkeys and an audit trail" width="100%">
   </picture>
 </p>
 
-<p align="center"><b>Users, roles and an audit trail for your app or team, on your own server.</b><br>
-Invite people by e-mail, give them roles checked on the server and in the UI, require an authenticator app, see who
-changed what, and move the list in and out as CSV. One <code>docker compose up</code>.</p>
+<p align="center"><b>Rolegate: users, roles, passkeys and an audit trail for your app or team, on your own server.</b><br>
+Invite people by e-mail, give them roles checked on the server and in the UI, sign in with a passkey or an
+authenticator app, see who changed what, and send signed webhooks. One <code>docker compose up</code>.</p>
 
 <p align="center">
   <a href="https://github.com/DamTchorzewski/user-management-dashboard/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/user-management-dashboard/ci.yml?branch=develop&style=flat&label=CI"></a>
@@ -20,7 +20,7 @@ changed what, and move the list in and out as CSV. One <code>docker compose up</
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, and the audit log entry with the before and after of the change" width="100%">
+  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, the audit log diff panel and the role matrix" width="100%">
 </p>
 
 > **Status:** feature-complete for `v1.0.0` on `develop` (2026-12-15), rebuilt from the older Express + SQLite
@@ -30,23 +30,26 @@ changed what, and move the list in and out as CSV. One <code>docker compose up</
 
 - **Users table** with server-side paging, multi-column sort, filters (role, status, sign-up dates) and search; the
   view, including hidden columns, lives in the URL, so it can be bookmarked and shared.
-- **Roles and permissions**: SuperAdmin, Admin, Manager and Viewer built in, custom roles from 4 permissions
-  (`users:read`, `users:write`, `audit:read`, `roles:manage`), checked by the API and mirrored in the UI; nobody can
-  grant more than they hold.
+- **Roles and permissions**: SuperAdmin, Admin, Manager and Viewer built in, custom roles from 5 permissions
+  (`users:read`, `users:write`, `audit:read`, `roles:manage`, `webhooks:manage`), checked by the API and mirrored in
+  the UI; nobody can grant more than they hold. A role matrix shows what each role may create, read, update or
+  delete, and "simulate as" shows what one user and each of their keys may do.
 - **Sign-in done properly**: argon2id, 15-minute access tokens, a rotating `HttpOnly` refresh cookie with reuse
   detection, lockout after 5 failures, rate limits, a list of sessions with sign-out everywhere.
-- **TOTP two-factor authentication** with a QR code and 10 recovery codes.
+- **Passkeys (WebAuthn)** next to TOTP two-factor authentication with a QR code and 10 recovery codes.
 - **Invitations (24 h) and password reset by e-mail**; Mailpit catches the mail locally.
 - **Bulk actions and impersonation**: change role, suspend, export or delete many users at once; a SuperAdmin can
   act as a user, with a banner and an audit entry.
 - **CSV import with a preview** that reports every bad row before anything is written, and CSV/JSON export of the
   current view.
-- **Audit log** of every change: who, when, action, record, IP and a before/after diff, filtered and exported as CSV
-  or JSON; a KPI overview and personal access tokens with scopes and an expiry.
+- **Audit log** of every change: who, when, action, record, IP and a red/green before/after diff in a side panel,
+  filtered and exported as CSV or JSON; a KPI overview with passkey and 2FA adoption.
+- **API keys and webhooks**: scoped keys with an expiry and a usage log; webhooks signed with HMAC-SHA256, retried,
+  with a delivery log and guarded against private addresses (SSRF). The API reference is Scalar at `/api/docs`.
 
 How it compares (2026-12; prices and plans change, check the products' sites):
 
-|                      | User Management Dashboard   | Keycloak admin console                     | Auth0 / Clerk dashboards            |
+|                      | Rolegate                    | Keycloak admin console                     | Auth0 / Clerk dashboards            |
 | -------------------- | --------------------------- | ------------------------------------------ | ----------------------------------- |
 | Where it runs        | your server, one compose up | your server (Java, Quarkus)                | their cloud, hosted service         |
 | License              | MIT                         | Apache 2.0                                 | proprietary, priced per active user |
@@ -69,7 +72,7 @@ backups: [docs/deployment.md](docs/deployment.md).
 
 ## About
 
-User Management Dashboard is a small, self-hosted admin panel for the people who use an application or belong to a
+Rolegate (repository `user-management-dashboard`) is a small, self-hosted admin panel for the people who use an application or belong to a
 team, and a readable reference for a modern full-stack TypeScript project.
 
 - **Self-hosted, no telemetry**: four containers (app, PostgreSQL, Mailpit, a one-shot init); nothing leaves your

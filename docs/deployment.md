@@ -1,6 +1,6 @@
 # Deployment
 
-Installing, updating and releasing User Management Dashboard. Settings: [configuration.md](configuration.md).
+Installing, updating and releasing Rolegate. Settings: [configuration.md](configuration.md).
 
 ## Install
 

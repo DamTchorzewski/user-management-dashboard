@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to User Management Dashboard. The format follows [Keep a Changelog](https://keepachangelog.com) and the
+All notable changes to Rolegate (repository user-management-dashboard). The format follows [Keep a Changelog](https://keepachangelog.com) and the
 versions follow [SemVer](https://semver.org).
 ## Unreleased
 
@@ -16,12 +16,18 @@ versions follow [SemVer](https://semver.org).
 - **web:** Add form, dialog and badge primitives and the API client
 - **web:** Build the admin dashboard on the admin API
 - Export the filtered audit log as CSV or JSON
+- **api:** Passkeys, webhooks, key usage log, permission matrix simulation and Scalar docs
+- **web:** Navy look, role matrix, audit diff panel, passkeys, keys and webhooks
+- Name the product Rolegate from one shared constant
+- **web:** Add list tabs, avatars and quick actions to the users table
+- **api:** Seed sample passkeys and authenticator apps
 
 ### Fixes
 
 - **docker:** Ship the SQL migrations in the image
 - **api:** Disarm CSV formulas, use one-time links once and send Permissions-Policy
 - Use made-up sample names and readable sign-in failure reasons
+- **api:** Close two SSRF gaps in webhook delivery
 
 ### Documentation
 

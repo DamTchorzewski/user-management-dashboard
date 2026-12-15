@@ -13,7 +13,7 @@ Every environment variable the app and docker compose read. The names, with a co
 | `AUTH_SECRET`            | API            | a random one per start (development only; required in production)              | signs sessions, encrypts 2FA secrets                         |
 | `AUTH_SECRET_FILE`       | API            | `AUTH_SECRET`                                                                  | file with the secret (compose generates it)                  |
 | `SMTP_URL`               | API            | `smtp://localhost:1025` (compose: `smtp://mail:1025`)                          | SMTP server for invitations and resets                       |
-| `MAIL_FROM`              | API            | `User Management Dashboard <no-reply@localhost>`                               | sender of the e-mails                                        |
+| `MAIL_FROM`              | API            | `Rolegate <no-reply@localhost>`                                                | sender of the e-mails                                        |
 | `ADMIN_EMAIL`            | API            | `admin@example.com`                                                            | first SuperAdmin on an empty database                        |
 | `SEED_SAMPLE_DATA`       | API            | `false` (compose: `true`)                                                      | sample users, a custom role, failed sign-ins on first start  |
 | `AUTH_RATE_LIMIT`        | API            | `10`                                                                           | sign-in and link requests per IP and minute                  |
