@@ -1,4 +1,6 @@
-import { loginResultSchema, sessionTokenSchema } from "@umd/schemas";
+import { browserSupportsWebAuthn, startAuthentication } from "@simplewebauthn/browser";
+import { loginResultSchema, passkeyOptionsSchema, sessionTokenSchema } from "@umd/schemas";
+import { Fingerprint } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -32,6 +34,31 @@ export function SignInPage() {
       void navigate(from, { replace: true });
     },
   });
+
+  const passkey = useMutation({
+    mutationFn: async () => {
+      const { challenge: token, options } = await api(
+        "/auth/passkey/options",
+        passkeyOptionsSchema,
+        {
+          method: "POST",
+        },
+      );
+      const response = await startAuthentication({ optionsJSON: options as never });
+      return api("/auth/passkey", sessionTokenSchema, {
+        method: "POST",
+        body: { challenge: token, response },
+      });
+    },
+    onSuccess: (result) => {
+      startSession(result);
+      void navigate(from, { replace: true });
+    },
+  });
+  const passkeyError =
+    passkey.error && !["NotAllowedError", "AbortError"].includes(passkey.error.name)
+      ? passkey.error.message
+      : null;
 
   const second = useMutation({
     mutationFn: (form: FormData) =>
@@ -118,6 +145,7 @@ export function SignInPage() {
           <Alert>{session.reason}</Alert>
         )}
         {login.error && <Alert tone="error">{login.error.message}</Alert>}
+        {passkeyError && <Alert tone="error">{passkeyError}</Alert>}
         <Field id="email" label="E-mail">
           {(aria) => (
             <Input {...aria} name="email" type="email" autoComplete="username" required autoFocus />
@@ -137,6 +165,22 @@ export function SignInPage() {
         <Button type="submit" disabled={login.isPending}>
           {login.isPending ? "Signing in…" : "Sign in"}
         </Button>
+        {browserSupportsWebAuthn() && (
+          <>
+            <p className="flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+              or
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={passkey.isPending}
+              onClick={() => passkey.mutate()}
+            >
+              <Fingerprint aria-hidden />
+              {passkey.isPending ? "Waiting for your passkey…" : "Sign in with a passkey"}
+            </Button>
+          </>
+        )}
         <Link
           to="/forgot-password"
           className="text-center text-sm text-primary underline-offset-4 hover:underline"

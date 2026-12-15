@@ -3,46 +3,58 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens (shadcn/ui variables): zinc neutrals with an indigo accent. */
+/*
+ * Design tokens (shadcn/ui variables). Dark: deep navy surfaces with a blue accent, the look of the 2026 concept;
+ * light: slate with the same blue. Every text/background pair meets WCAG 2.2 AA (4.5:1, 3:1 for large text and
+ * controls).
+ */
 :root {
-  --background: oklch(0.985 0.002 286);
-  --foreground: oklch(0.21 0.006 286);
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.21 0.03 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.006 286);
-  --muted: oklch(0.967 0.003 286);
-  --muted-foreground: oklch(0.5 0.016 286);
-  --border: oklch(0.92 0.004 286);
-  --input: oklch(0.92 0.004 286);
-  --primary: oklch(0.51 0.23 277);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.003 286);
-  --secondary-foreground: oklch(0.21 0.006 286);
-  --accent: oklch(0.95 0.025 277);
-  --accent-foreground: oklch(0.35 0.15 277);
-  --destructive: oklch(0.58 0.22 27);
-  --success: oklch(0.55 0.15 150);
-  --ring: oklch(0.51 0.23 277);
-  --radius: 0.625rem;
+  --card-foreground: oklch(0.21 0.03 262);
+  --muted: oklch(0.965 0.006 250);
+  --muted-foreground: oklch(0.47 0.03 257);
+  --border: oklch(0.91 0.01 255);
+  --input: oklch(0.86 0.015 255);
+  --primary: oklch(0.52 0.2 261);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.008 250);
+  --secondary-foreground: oklch(0.25 0.03 262);
+  --accent: oklch(0.95 0.025 255);
+  --accent-foreground: oklch(0.38 0.15 262);
+  --destructive: oklch(0.55 0.21 27);
+  --success: oklch(0.5 0.13 152);
+  --ring: oklch(0.52 0.2 261);
+  --diff-removed: oklch(0.95 0.035 20);
+  --diff-removed-foreground: oklch(0.45 0.17 25);
+  --diff-added: oklch(0.95 0.045 152);
+  --diff-added-foreground: oklch(0.4 0.11 152);
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: oklch(0.16 0.005 286);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.2 0.006 286);
-  --card-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.25 0.006 286);
-  --muted-foreground: oklch(0.72 0.015 286);
-  --border: oklch(0.3 0.006 286);
-  --input: oklch(0.3 0.006 286);
-  --primary: oklch(0.68 0.17 277);
-  --primary-foreground: oklch(0.16 0.005 286);
-  --secondary: oklch(0.27 0.006 286);
-  --secondary-foreground: oklch(0.97 0 0);
-  --accent: oklch(0.3 0.06 277);
-  --accent-foreground: oklch(0.9 0.05 277);
-  --destructive: oklch(0.7 0.19 22);
-  --success: oklch(0.72 0.15 150);
-  --ring: oklch(0.68 0.17 277);
+  --background: oklch(0.155 0.03 264);
+  --foreground: oklch(0.96 0.01 255);
+  --card: oklch(0.195 0.035 264);
+  --card-foreground: oklch(0.96 0.01 255);
+  --muted: oklch(0.245 0.035 264);
+  --muted-foreground: oklch(0.75 0.03 256);
+  --border: oklch(0.3 0.04 264);
+  --input: oklch(0.38 0.04 264);
+  --primary: oklch(0.72 0.14 254);
+  --primary-foreground: oklch(0.16 0.03 264);
+  --secondary: oklch(0.26 0.035 264);
+  --secondary-foreground: oklch(0.96 0.01 255);
+  --accent: oklch(0.29 0.06 262);
+  --accent-foreground: oklch(0.9 0.05 255);
+  --destructive: oklch(0.7 0.18 22);
+  --success: oklch(0.76 0.15 155);
+  --ring: oklch(0.72 0.14 254);
+  --diff-removed: oklch(0.3 0.08 20);
+  --diff-removed-foreground: oklch(0.9 0.06 20);
+  --diff-added: oklch(0.3 0.07 155);
+  --diff-added-foreground: oklch(0.9 0.08 155);
 }
 
 @theme inline {
@@ -64,6 +76,10 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-ring: var(--ring);
+  --color-diff-removed: var(--diff-removed);
+  --color-diff-removed-foreground: var(--diff-removed-foreground);
+  --color-diff-added: var(--diff-added);
+  --color-diff-added-foreground: var(--diff-added-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

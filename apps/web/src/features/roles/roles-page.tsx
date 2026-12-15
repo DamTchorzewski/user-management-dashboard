@@ -4,8 +4,9 @@ import {
   permissions,
   type RoleInfo,
   roleSchema,
+  simulationSchema,
 } from "@umd/schemas";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Plus } from "lucide-react";
 import { useState } from "react";
 import { Alert } from "@/components/ui/alert";
@@ -19,7 +20,9 @@ import { toast } from "@/components/ui/toast";
 import { can, useSession } from "@/features/auth/session";
 import { ConfirmDialog } from "@/features/users/user-dialogs";
 import { useRoles } from "@/features/users/use-users";
-import { api, ApiError, apiSend } from "@/lib/api";
+import { api, ApiError, apiGet, apiSend } from "@/lib/api";
+import { PermissionMatrix } from "./permission-matrix";
+import { SimulatePanel, useSimulatedUser } from "./simulate-panel";
 
 function RoleDialog({
   role,
@@ -160,18 +163,48 @@ export function RolesPage() {
   const client = useQueryClient();
   const [editing, setEditing] = useState<RoleInfo | "new" | null>(null);
   const [deleting, setDeleting] = useState<RoleInfo | null>(null);
+  const [simulated] = useSimulatedUser();
+  const simulation = useQuery({
+    queryKey: ["roles", "simulate", simulated],
+    queryFn: () => apiGet(`/roles/simulate/${simulated}`, simulationSchema),
+    enabled: Boolean(simulated),
+  });
   const remove = useMutation({
     mutationFn: (key: string) => apiSend(`/roles/${key}`, { method: "DELETE" }),
     onSuccess: () => void client.invalidateQueries({ queryKey: ["roles"] }),
+  });
+  const toggle = useMutation({
+    mutationFn: ({
+      role,
+      permission,
+      grant,
+    }: {
+      role: RoleInfo;
+      permission: Permission;
+      grant: boolean;
+    }) =>
+      api(`/roles/${role.key}`, roleSchema, {
+        method: "PATCH",
+        body: {
+          permissions: grant
+            ? [...role.permissions, permission]
+            : role.permissions.filter((item) => item !== permission),
+        },
+      }),
+    onSuccess: (saved, { permission, grant }) => {
+      toast(`${saved.name} ${grant ? "now holds" : "no longer holds"} ${permission}.`);
+      void client.invalidateQueries({ queryKey: ["roles"] });
+    },
+    onError: (error) => toast(error.message, "error"),
   });
   if (session.status !== "signed_in") return null;
   const { me } = session;
   const manager = can(me, "roles:manage");
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+    <div className="mx-auto flex max-w-6xl flex-col gap-5">
       <PageHeader
-        title="Roles"
-        description="What each role may do. The four built-in roles are fixed; add your own for anything in between."
+        title="Role matrix"
+        description="What each role may create, read, update and delete. The four built-in roles are fixed; add your own for anything in between."
         actions={
           manager && (
             <Button onClick={() => setEditing("new")}>
@@ -181,17 +214,34 @@ export function RolesPage() {
         }
       />
       {roles.error && <Alert tone="error">{roles.error.message}</Alert>}
+      {roles.data && (
+        <PermissionMatrix
+          roles={roles.data}
+          editable={manager}
+          editorHolds={me.permissions}
+          highlight={simulation.data?.user.role}
+          pending={toggle.isPending}
+          onToggle={(role, permission, grant) => toggle.mutate({ role, permission, grant })}
+        />
+      )}
+      <p className="text-xs text-muted-foreground">
+        C, R, U, D: create, read, update, delete. Cells that share a permission change together:{" "}
+        <code>users:write</code> covers creating, editing and deleting users. You can only grant
+        permissions you hold.
+      </p>
+      {manager && <SimulatePanel />}
+      <h2 className="mt-2 text-lg font-semibold">Role definitions</h2>
       <div className="grid gap-4 md:grid-cols-2">
         {roles.data?.map((role) => (
           <Card key={role.key} className="flex flex-col gap-3 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="flex items-center gap-2 font-semibold">
+                <h3 className="flex items-center gap-2 font-semibold">
                   {role.name}
                   {role.builtIn && (
                     <Lock className="size-3.5 text-muted-foreground" aria-label="Built-in" />
                   )}
-                </h2>
+                </h3>
                 <p className="text-sm text-muted-foreground">
                   {role.description || "No description."}
                 </p>

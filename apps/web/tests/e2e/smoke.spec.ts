@@ -24,8 +24,8 @@ test("a signed-out visitor goes to the sign-in page and back after signing in", 
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   await page.getByLabel("E-mail").fill("admin@example.com");
   await page.getByLabel("Password").fill("correct horse battery staple");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Roles" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Role matrix" })).toBeVisible();
 });
 
 test("the overview shows the numbers and the API status", async ({ page }) => {

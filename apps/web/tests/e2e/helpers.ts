@@ -5,8 +5,9 @@ export const ROUTES = [
   { path: "/", heading: "Overview" },
   { path: "/users", heading: "Users" },
   { path: "/users/import", heading: "Import users" },
-  { path: "/roles", heading: "Roles" },
+  { path: "/roles", heading: "Role matrix" },
   { path: "/audit", heading: "Audit log" },
+  { path: "/integrations", heading: "API keys & webhooks" },
   { path: "/account", heading: "Account" },
 ] as const;
 
@@ -20,7 +21,7 @@ export const HEALTH = { status: "ok", version: "0.1.0", uptimeSeconds: 125 } as 
 
 const iso = (days: number) => new Date(Date.UTC(2026, 11, 14) - days * 86_400_000).toISOString();
 
-const ALL = ["users:read", "users:write", "audit:read", "roles:manage"];
+const ALL = ["users:read", "users:write", "audit:read", "roles:manage", "webhooks:manage"];
 
 function user(index: number, overrides: Record<string, unknown> = {}) {
   return {
@@ -30,6 +31,7 @@ function user(index: number, overrides: Record<string, unknown> = {}) {
     role: index % 3 === 0 ? "manager" : "viewer",
     status: index % 5 === 0 ? "invited" : "active",
     twoFactorEnabled: index % 4 === 0,
+    passkeyCount: index % 3 === 1 ? 1 : 0,
     lastLoginAt: index % 5 === 0 ? null : iso(index),
     createdAt: iso(index * 2),
     updatedAt: iso(index),
@@ -115,6 +117,14 @@ const STATS = {
     })),
   },
   roles: ROLES.map((role) => ({ key: role.key, name: role.name, count: role.userCount })),
+  security: { activeUsers: 9, twoFactorUsers: 3, passkeyUsers: 4, protectedUsers: 6 },
+  audit: {
+    last24Hours: 31,
+    hourly: Array.from({ length: 24 }, (_, index) => ({
+      hour: new Date(Date.UTC(2026, 11, 14, index)).toISOString(),
+      count: (index * 7) % 5,
+    })),
+  },
   failedLogins: {
     last24Hours: 2,
     recent: [
@@ -149,6 +159,92 @@ const AUDIT = {
   total: 1,
   page: 1,
   pageSize: 25,
+};
+
+const TOKENS = [
+  {
+    id: "30000000-0000-4000-8000-000000000001",
+    name: "Nightly export",
+    prefix: "umd_pat_a1b2c3",
+    scopes: ["users:read"],
+    expiresAt: iso(-20),
+    lastUsedAt: iso(0),
+    createdAt: iso(10),
+    uses30Days: 42,
+  },
+];
+
+const PASSKEYS = [
+  {
+    id: "50000000-0000-4000-8000-000000000001",
+    name: "Work laptop",
+    deviceType: "multiDevice",
+    backedUp: true,
+    transports: ["internal"],
+    createdAt: iso(5),
+    lastUsedAt: iso(0),
+  },
+];
+
+const WEBHOOKS = [
+  {
+    id: "60000000-0000-4000-8000-000000000001",
+    url: "https://hooks.example.com/users",
+    description: "CRM sync",
+    events: ["user.created", "user.updated"],
+    active: true,
+    secretPrefix: "whsec_AbCdEf",
+    createdAt: iso(3),
+    lastDelivery: { status: "succeeded", createdAt: iso(0) },
+  },
+];
+
+const DELIVERIES = [
+  {
+    id: "70000000-0000-4000-8000-000000000001",
+    event: "user.created",
+    status: "failed",
+    attempts: 6,
+    responseStatus: 500,
+    responseBody: "Internal error",
+    error: "The receiver answered 500.",
+    durationMs: 120,
+    payload: { event: "user.created", resource: { type: "user", label: "person4@example.com" } },
+    createdAt: iso(1),
+    nextAttemptAt: null,
+    deliveredAt: null,
+  },
+];
+
+const SIMULATION = {
+  user: {
+    id: "00000000-0000-4000-8000-000000000004",
+    name: "Person 4",
+    email: "person4@example.com",
+    role: "manager",
+    roleName: "Manager",
+    status: "active",
+  },
+  canSignIn: true,
+  permissions: ["users:read", "users:write"],
+  matrix: [
+    { resource: "users", action: "create", permission: "users:write", allowed: true },
+    { resource: "users", action: "read", permission: "users:read", allowed: true },
+    { resource: "users", action: "update", permission: "users:write", allowed: true },
+    { resource: "users", action: "delete", permission: "users:write", allowed: true },
+    { resource: "roles", action: "create", permission: "roles:manage", allowed: false },
+    { resource: "roles", action: "read", permission: "users:read", allowed: true },
+    { resource: "roles", action: "update", permission: "roles:manage", allowed: false },
+    { resource: "roles", action: "delete", permission: "roles:manage", allowed: false },
+    { resource: "audit", action: "read", permission: "audit:read", allowed: false },
+    { resource: "webhooks", action: "create", permission: "webhooks:manage", allowed: false },
+    { resource: "webhooks", action: "read", permission: "webhooks:manage", allowed: false },
+    { resource: "webhooks", action: "update", permission: "webhooks:manage", allowed: false },
+    { resource: "webhooks", action: "delete", permission: "webhooks:manage", allowed: false },
+  ],
+  canImpersonate: false,
+  managesSuperAdmins: false,
+  tokens: [],
 };
 
 export interface MockOptions {
@@ -201,7 +297,23 @@ export async function mockApi(page: Page, options: MockOptions = {}): Promise<vo
       },
     ]),
   );
-  await page.route("**/api/account/tokens", (route) => json(route, []));
+  await page.route("**/api/account/tokens", (route) => json(route, TOKENS));
+  await page.route("**/api/account/tokens/*/uses", (route) =>
+    json(route, [
+      {
+        id: "40000000-0000-4000-8000-000000000001",
+        createdAt: iso(0),
+        method: "GET",
+        path: "/api/users",
+        status: 200,
+        ip: "203.0.113.7",
+      },
+    ]),
+  );
+  await page.route("**/api/account/passkeys", (route) => json(route, PASSKEYS));
+  await page.route("**/api/webhooks", (route) => json(route, WEBHOOKS));
+  await page.route("**/api/webhooks/*/deliveries", (route) => json(route, DELIVERIES));
+  await page.route("**/api/roles/simulate/*", (route) => json(route, SIMULATION));
   await page.route(/\/api\/users(\?.*)?$/, (route) => {
     const url = new URL(route.request().url());
     options.usersRequests?.push(url);

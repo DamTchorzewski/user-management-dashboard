@@ -1,13 +1,14 @@
 import { type AuditEntry, auditActions, auditPageSchema } from "@umd/schemas";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, ChevronDown, Download } from "lucide-react";
-import { Fragment, useState } from "react";
+import { ChevronLeft, ChevronRight, Download, PanelRightOpen } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
+import { Sheet } from "@/components/ui/sheet";
+import { DiffViewer } from "./diff-viewer";
 import { formatDate } from "@/features/users/users-page";
 import { toast } from "@/components/ui/toast";
 import { api, downloadFile, queryString } from "@/lib/api";
@@ -18,19 +19,41 @@ function show(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
 }
 
-/** Before → after of the changed fields, then the full records. */
-function DiffView({ entry }: { entry: AuditEntry }) {
+/** The side panel of one entry: who, where, the changed fields and the red/green diff. */
+function EntryPanel({ entry, onClose }: { entry: AuditEntry; onClose: () => void }) {
   return (
-    <div className="flex flex-col gap-3 py-2">
-      {entry.diff.length > 0 ? (
-        <table className="w-full max-w-2xl text-xs">
-          <caption className="sr-only">Changed fields</caption>
+    <Sheet
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={entry.action}
+      description={`${formatDate(entry.createdAt, true)} · ${entry.resourceType}${entry.resourceLabel ? `: ${entry.resourceLabel}` : ""}`}
+    >
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        <dt className="text-muted-foreground">Who</dt>
+        <dd>
+          {entry.actor ? `${entry.actor.name} (${entry.actor.email})` : "System"}
+          {entry.impersonator && (
+            <Badge tone="warning" className="ml-2">
+              by {entry.impersonator.email}
+            </Badge>
+          )}
+        </dd>
+        <dt className="text-muted-foreground">IP</dt>
+        <dd className="font-mono text-xs leading-5">{entry.ip ?? "—"}</dd>
+        <dt className="text-muted-foreground">Device</dt>
+        <dd className="text-xs leading-5 break-all">{entry.userAgent ?? "—"}</dd>
+        <dt className="text-muted-foreground">Entry</dt>
+        <dd className="font-mono text-xs leading-5">{entry.id}</dd>
+      </dl>
+      {entry.diff.length > 0 && (
+        <table className="w-full text-xs">
+          <caption className="mb-1 text-left text-sm font-medium">Changed fields</caption>
           <thead className="text-left text-muted-foreground">
             <tr>
-              <th scope="col" className="py-1 pr-4 font-medium">
+              <th scope="col" className="py-1 pr-3 font-medium">
                 Field
               </th>
-              <th scope="col" className="py-1 pr-4 font-medium">
+              <th scope="col" className="py-1 pr-3 font-medium">
                 Before
               </th>
               <th scope="col" className="py-1 font-medium">
@@ -40,35 +63,25 @@ function DiffView({ entry }: { entry: AuditEntry }) {
           </thead>
           <tbody className="font-mono">
             {entry.diff.map((change) => (
-              <tr key={change.field}>
-                <td className="py-1 pr-4">{change.field}</td>
-                <td className="py-1 pr-4">
-                  <span className="rounded bg-destructive/10 px-1 text-destructive line-through">
-                    {show(change.before)}
-                  </span>
-                </td>
-                <td className="py-1">
-                  <span className="rounded bg-success/10 px-1 text-success">
-                    {show(change.after)}
-                  </span>
-                </td>
+              <tr key={change.field} className="border-t">
+                <td className="py-1 pr-3">{change.field}</td>
+                <td className="py-1 pr-3 text-diff-removed-foreground">{show(change.before)}</td>
+                <td className="py-1 text-diff-added-foreground">{show(change.after)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      ) : (
-        <p className="text-xs text-muted-foreground">No field changes recorded.</p>
       )}
-      <p className="text-xs text-muted-foreground">
-        IP {entry.ip ?? "—"} · {entry.userAgent ?? "no User-Agent"}
+      <DiffViewer entry={entry} />
+      <p className="mt-auto text-xs text-muted-foreground">
+        Audit entries are append-only: they cannot be edited or deleted.
       </p>
-    </div>
+    </Sheet>
   );
 }
 
 export function AuditPage() {
   const [params, setParams] = useSearchParams();
-  const [open, setOpen] = useState<string | null>(null);
   const page = Math.max(1, Number(params.get("page")) || 1);
   const filters = {
     search: params.get("search") ?? "",
@@ -82,7 +95,7 @@ export function AuditPage() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    if (!("page" in change)) next.delete("page");
+    if (!("page" in change) && !("entry" in change)) next.delete("page");
     setParams(next, { replace: true });
   };
   const log = useQuery({
@@ -91,6 +104,9 @@ export function AuditPage() {
     placeholderData: keepPreviousData,
   });
   const pages = Math.max(1, Math.ceil((log.data?.total ?? 0) / 25));
+  // The open entry is in the URL too (`?entry=`), so a link shows the same diff.
+  const openId = params.get("entry");
+  const openEntry = log.data?.items.find((entry) => entry.id === openId) ?? null;
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5">
       <PageHeader
@@ -171,7 +187,9 @@ export function AuditPage() {
         tabIndex={0}
       >
         <table className="w-full text-sm">
-          <caption className="sr-only">Audit entries; open a row to see what changed.</caption>
+          <caption className="sr-only">
+            Audit entries; open the diff of a row to see what changed.
+          </caption>
           <thead className="border-b bg-muted/50 text-left text-muted-foreground">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium">
@@ -200,67 +218,54 @@ export function AuditPage() {
               </tr>
             )}
             {log.data?.items.map((entry) => (
-              <Fragment key={entry.id}>
-                <tr className="border-b hover:bg-muted/40">
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    {formatDate(entry.createdAt, true)}
-                  </td>
-                  <td className="px-3 py-2">
-                    {entry.actor ? (
-                      entry.actor.email
-                    ) : (
-                      <span className="text-muted-foreground">System</span>
-                    )}
-                    {entry.impersonator && (
-                      <Badge tone="warning" className="ml-2">
-                        by {entry.impersonator.email}
-                      </Badge>
-                    )}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Badge
-                      tone={
-                        entry.action === "auth.login_failed" ||
-                        entry.action === "auth.refresh_reused"
-                          ? "danger"
-                          : "neutral"
-                      }
-                    >
-                      {entry.action}
+              <tr
+                key={entry.id}
+                className={cn("border-b hover:bg-muted/40", openId === entry.id && "bg-primary/10")}
+              >
+                <td className="px-3 py-2 whitespace-nowrap">{formatDate(entry.createdAt, true)}</td>
+                <td className="px-3 py-2">
+                  {entry.actor ? (
+                    entry.actor.email
+                  ) : (
+                    <span className="text-muted-foreground">System</span>
+                  )}
+                  {entry.impersonator && (
+                    <Badge tone="warning" className="ml-2">
+                      by {entry.impersonator.email}
                     </Badge>
-                  </td>
-                  <td className="px-3 py-2 text-muted-foreground">
-                    {entry.resourceType}
-                    {entry.resourceLabel && `: ${entry.resourceLabel}`}
-                  </td>
-                  <td className="px-3 py-1 text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-expanded={open === entry.id}
-                      aria-controls={`audit-${entry.id}`}
-                      aria-label={`Details of ${entry.action}`}
-                      onClick={() => setOpen(open === entry.id ? null : entry.id)}
-                    >
-                      <ChevronDown
-                        className={cn("transition-transform", open === entry.id && "rotate-180")}
-                        aria-hidden
-                      />
-                    </Button>
-                  </td>
-                </tr>
-                {open === entry.id && (
-                  <tr id={`audit-${entry.id}`} className="border-b bg-muted/30">
-                    <td colSpan={5} className="px-3">
-                      <DiffView entry={entry} />
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
+                  )}
+                </td>
+                <td className="px-3 py-2">
+                  <Badge
+                    tone={
+                      entry.action === "auth.login_failed" || entry.action === "auth.refresh_reused"
+                        ? "danger"
+                        : "neutral"
+                    }
+                  >
+                    {entry.action}
+                  </Badge>
+                </td>
+                <td className="px-3 py-2 text-muted-foreground">
+                  {entry.resourceType}
+                  {entry.resourceLabel && `: ${entry.resourceLabel}`}
+                </td>
+                <td className="px-3 py-1 text-right">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`View the diff of ${entry.action}`}
+                    onClick={() => set({ entry: entry.id })}
+                  >
+                    <PanelRightOpen aria-hidden /> Diff
+                  </Button>
+                </td>
+              </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {openEntry && <EntryPanel entry={openEntry} onClose={() => set({ entry: "" })} />}
       <nav aria-label="Pages" className="flex items-center justify-end gap-2 text-sm">
         <span aria-live="polite">
           Page {page} of {pages} · {log.data?.total ?? 0} entries

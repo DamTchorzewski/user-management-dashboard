@@ -1,13 +1,17 @@
 import { statsOverviewSchema, type StatsOverview } from "@umd/schemas";
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
+import { type ReactNode } from "react";
 import { Link } from "react-router";
+import { Sparkline } from "@/components/sparkline";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { can, useSession } from "@/features/auth/session";
 import { useHealth } from "@/features/health/use-health";
 import { apiGet } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 const numberFormat = new Intl.NumberFormat();
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -15,6 +19,7 @@ const failureReasons: Record<string, string> = {
   wrong_password: "Wrong password",
   wrong_code: "Wrong 2FA code",
   wrong_recovery_code: "Wrong recovery code",
+  wrong_passkey: "Passkey not verified",
   status_invited: "Invitation not accepted yet",
   status_suspended: "Account suspended",
   status_deleted: "Account deleted",
@@ -38,12 +43,44 @@ export function trend(current: number, previous: number): number | null {
   return Math.round(((current - previous) / previous) * 100);
 }
 
-function Kpi({ label, value, note }: { label: string; value: number; note?: string }) {
+/** Running total of the daily sign-ups: how the user count grew over the 30 days. */
+export function cumulative(values: number[], start = 0): number[] {
+  let total = start;
+  return values.map((value) => (total += value));
+}
+
+function KpiCard({
+  label,
+  value,
+  suffix,
+  tone = "default",
+  children,
+  trend: points,
+}: {
+  label: string;
+  value: string;
+  suffix?: string;
+  tone?: "default" | "danger" | "success";
+  children?: ReactNode;
+  trend?: number[];
+}) {
   return (
-    <Card className="flex flex-col gap-1 p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-3xl font-semibold tabular-nums">{numberFormat.format(value)}</p>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    <Card className="flex flex-col gap-2 p-5">
+      <h2 className="text-sm font-medium text-muted-foreground">{label}</h2>
+      <p
+        className={cn(
+          "text-3xl font-semibold tracking-tight tabular-nums",
+          tone === "danger" && "text-destructive",
+          tone === "success" && "text-success",
+        )}
+      >
+        {value}
+        {suffix && <span className="ml-1 text-lg font-normal text-muted-foreground">{suffix}</span>}
+      </p>
+      <div className="mt-auto flex items-end justify-between gap-3">
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">{children}</div>
+        {points && <Sparkline values={points} className="h-10 w-28 shrink-0 text-primary" />}
+      </div>
     </Card>
   );
 }
@@ -105,27 +142,72 @@ function Stats() {
   }
   if (stats.isError)
     return <Alert tone="error">The figures could not be loaded: {stats.error.message}</Alert>;
-  const { users, signups, roles, failedLogins } = stats.data;
+  const { users, signups, roles, failedLogins, security, audit } = stats.data;
   const change = trend(signups.last30Days, signups.previous30Days);
+  const adoption =
+    security.activeUsers === 0 ? 0 : (security.protectedUsers / security.activeUsers) * 100;
+  const growth = cumulative(
+    signups.daily.map((day) => day.count),
+    Math.max(0, users.total - signups.last30Days),
+  );
   const roleTotal = Math.max(
     1,
     roles.reduce((sum, role) => sum + role.count, 0),
   );
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Kpi
-          label="All users"
-          value={users.total}
-          note={`${numberFormat.format(users.suspended)} suspended`}
-        />
-        <Kpi
-          label="Active"
-          value={users.active}
-          note={`${numberFormat.format(users.activeLast30Days)} signed in this month`}
-        />
-        <Kpi label="Invited" value={users.invited} note="Waiting to accept" />
-        <Kpi label="Failed sign-ins" value={failedLogins.last24Hours} note="In the last 24 hours" />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="Active users"
+          value={numberFormat.format(users.active)}
+          suffix={`/ ${numberFormat.format(users.total)}`}
+          trend={growth}
+        >
+          <span className={cn(change !== null && change >= 0 && "text-success")}>
+            {change === null
+              ? `${numberFormat.format(signups.last30Days)} new this month`
+              : `${change >= 0 ? "+" : ""}${change}% sign-ups month on month`}
+          </span>
+          <span>
+            {numberFormat.format(users.invited)} invited · {numberFormat.format(users.suspended)}{" "}
+            suspended
+          </span>
+        </KpiCard>
+        <KpiCard
+          label="Passkeys & 2FA adoption"
+          value={`${adoption.toFixed(1)}%`}
+          tone={adoption >= 80 ? "success" : "default"}
+        >
+          <span className="flex flex-wrap gap-1.5">
+            <Badge tone="success">
+              {numberFormat.format(security.passkeyUsers)} passkey
+              {security.passkeyUsers === 1 ? "" : "s"}
+            </Badge>
+            <Badge tone="accent">{numberFormat.format(security.twoFactorUsers)} TOTP</Badge>
+          </span>
+          <span>of {numberFormat.format(security.activeUsers)} active users</span>
+        </KpiCard>
+        <KpiCard
+          label="Failed sign-ins (24 h)"
+          value={numberFormat.format(failedLogins.last24Hours)}
+          tone={failedLogins.last24Hours > 0 ? "danger" : "success"}
+        >
+          <span>
+            {failedLogins.last24Hours === 0
+              ? "No failed attempts."
+              : "Accounts lock after 5 failures in a row."}
+          </span>
+        </KpiCard>
+        <KpiCard
+          label="Audit events (24 h)"
+          value={numberFormat.format(audit.last24Hours)}
+          suffix="events"
+          trend={audit.hourly.map((hour) => hour.count)}
+        >
+          <Link to="/audit" className="text-primary underline-offset-4 hover:underline">
+            Open the audit log
+          </Link>
+        </KpiCard>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
