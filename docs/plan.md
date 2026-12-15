@@ -1,13 +1,13 @@
 # Plan
 
 Roadmap from the old `User-management-app` (Express + SQLite + a vanilla JS page, 9 commits) to the public
-`v1.0.0` of **User Management Dashboard**, written on 2026-12-14 before the rebuild. Each architecture choice has a
+`v1.0.0` of **Rolegate** (repository `user-management-dashboard`), written on 2026-12-14 before the rebuild. Each architecture choice has a
 record in [adr/](adr/); [decisions.md](decisions.md) is the index. Standards: `reops/standards/` (above all
 `open-source.md`, `git.md`, `workflows.md`, `testing.md`, `security.md`, `env.md`).
 
 ## Product
 
-**User Management Dashboard** is a self-hosted, open-source admin panel for the users of an application or a team:
+**Rolegate** is a self-hosted, open-source admin panel for the users of an application or a team:
 invite people by e-mail, give them roles, see every change in an audit log, import and export the list as CSV, and
 sign in with a password plus an authenticator app. It is also a reference full-stack TypeScript project: one Zod
 schema per contract drives the API validation, the OpenAPI document and the types of the web app.
@@ -90,8 +90,14 @@ shows invented people and e-mails). Checked against the code first; one pull req
 | Server-side table state in the URL (nuqs)                                           | done in M4 (users table); audit log kept filters in memory | the audit log filters, sort and page in the URL too                                                                                              |
 | Look of the concept: deep navy, blue accent, KPI cards with sparklines              | light and dark themes                                      | dark navy theme by default, KPI cards with sparklines, permission table, audit diff side panel; WCAG 2.2 AA in both themes                       |
 
-The product keeps the name "User Management Dashboard" in one place (`apps/web/src/lib/product.ts` and the API
-title); the suggested brand from the concept is not adopted ("Sentinel" is a crowded name in security).
+The app is called **Rolegate** (owner, 2026-12-15), in one constant: `PRODUCT_NAME` in
+`packages/schemas/src/product.ts`, used by the UI, the page title, the OpenAPI title, e-mails, the 2FA issuer, passkeys
+and webhooks. The repository, packages and image keep the name `user-management-dashboard`. The concept's suggested
+brand ("Sentinel…") was dropped: the name is crowded in security.
+
+Status (2026-12-15): every line above is built on `feat/concept-2026`, with the users table's list tabs, avatars and
+quick actions (Impersonate, Activity), sample passkeys and authenticator apps in the seed, and the SSRF guard hardened
+(IPv6 forms that carry an IPv4 address, addresses checked at connect time).
 
 ## Architecture
 
@@ -137,5 +143,4 @@ a login.
 
 ## Open decisions
 
-- A product name besides the repository name (kept as "User Management Dashboard" until the owner picks one).
 - A public read-only demo (needs a host with PostgreSQL; `1.x`).

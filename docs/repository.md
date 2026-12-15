@@ -72,4 +72,4 @@ gh label create blocker --color 000000 --description "Blocks the release" --forc
       workflows (Settings → Actions → General).
 - [ ] **GHCR package** `user-management-dashboard`: Package settings → Change visibility → **Public**; link it to this repository.
 - [ ] `gitleaks detect` over the whole history is clean.
-- [ ] Add User Management Dashboard to the `DamTchorzewski` profile README.
+- [ ] Add Rolegate (user-management-dashboard) to the `DamTchorzewski` profile README.

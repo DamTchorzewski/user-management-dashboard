@@ -1,6 +1,6 @@
 # Architecture
 
-How User Management Dashboard is built: the containers, the workspace packages and the rules that cut across them.
+How Rolegate is built: the containers, the workspace packages and the rules that cut across them.
 The reasons are in [adr/](adr/); the roadmap in [plan.md](plan.md). As of 2026-12-14 (M3).
 
 ## Containers
