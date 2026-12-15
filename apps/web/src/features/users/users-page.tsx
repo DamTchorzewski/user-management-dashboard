@@ -111,8 +111,8 @@ const fromSorting = (sorting: SortingState): SortKey<UserSortField>[] =>
     .filter((entry) => (userSortFields as readonly string[]).includes(entry.id))
     .map((entry) => ({ field: entry.id as UserSortField, order: entry.desc ? "desc" : "asc" }));
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
-const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });

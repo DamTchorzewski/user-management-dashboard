@@ -11,6 +11,15 @@ import { apiGet } from "@/lib/api";
 
 const numberFormat = new Intl.NumberFormat();
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const failureReasons: Record<string, string> = {
+  wrong_password: "Wrong password",
+  wrong_code: "Wrong 2FA code",
+  wrong_recovery_code: "Wrong recovery code",
+  status_invited: "Invitation not accepted yet",
+  status_suspended: "Account suspended",
+  status_deleted: "Account deleted",
+};
+
 const shortDate = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
   month: "short",
@@ -193,7 +202,7 @@ function Stats() {
                   {failedLogins.recent.map((item) => (
                     <tr key={`${item.email}-${item.createdAt}`} className="border-t">
                       <td className="py-2 pr-4">{item.email}</td>
-                      <td className="py-2 pr-4">{item.reason}</td>
+                      <td className="py-2 pr-4">{failureReasons[item.reason] ?? item.reason}</td>
                       <td className="py-2 pr-4 font-mono text-xs">{item.ip ?? "—"}</td>
                       <td className="py-2 whitespace-nowrap">
                         {dateTime.format(new Date(item.createdAt))}
