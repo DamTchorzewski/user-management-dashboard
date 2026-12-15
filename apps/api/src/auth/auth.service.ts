@@ -317,6 +317,16 @@ export class AuthService {
     );
   }
 
+  /** Marks a link used; a link used by a parallel request in the meantime is refused. */
+  private async useLink(id: string, tx: Executor): Promise<void> {
+    const used = await tx
+      .update(oneTimeTokens)
+      .set({ usedAt: new Date() })
+      .where(and(eq(oneTimeTokens.id, id), isNull(oneTimeTokens.usedAt)))
+      .returning({ id: oneTimeTokens.id });
+    if (used.length === 0) throw new BadRequestException("This link is not valid.");
+  }
+
   async resetPassword(input: ResetPassword): Promise<void> {
     const link = await this.findLink(input.token, "password_reset");
     const [user] = await this.db.select().from(users).where(eq(users.id, link.userId));
@@ -324,10 +334,7 @@ export class AuthService {
     this.assertStrong(input.password, user);
     const passwordHash = await this.passwords.hash(input.password);
     await this.db.transaction(async (tx) => {
-      await tx
-        .update(oneTimeTokens)
-        .set({ usedAt: new Date() })
-        .where(eq(oneTimeTokens.id, link.id));
+      await this.useLink(link.id, tx);
       await tx
         .update(users)
         .set({
@@ -367,10 +374,11 @@ export class AuthService {
     this.assertStrong(input.password, { ...user, name: input.name });
     const passwordHash = await this.passwords.hash(input.password);
     const activated = await this.db.transaction(async (tx) => {
+      await this.useLink(link.id, tx);
       await tx
         .update(oneTimeTokens)
         .set({ usedAt: new Date() })
-        .where(eq(oneTimeTokens.userId, user.id));
+        .where(and(eq(oneTimeTokens.userId, user.id), isNull(oneTimeTokens.usedAt)));
       const [row] = await tx
         .update(users)
         .set({ name: input.name, passwordHash, passwordChangedAt: new Date(), status: "active" })
