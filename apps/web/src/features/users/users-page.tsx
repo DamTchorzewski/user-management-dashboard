@@ -74,6 +74,25 @@ const statusTone = {
   deleted: "danger",
 } as const;
 
+/** Initials on a colour picked from the id, so a person keeps the same colour everywhere. */
+function Avatar({ user }: { user: User }) {
+  const initials = user.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  const hue = [...user.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 360;
+  return (
+    <span
+      aria-hidden
+      className="grid size-8 shrink-0 place-items-center rounded-full text-xs font-semibold text-white"
+      style={{ backgroundColor: `oklch(0.55 0.12 ${hue})` }}
+    >
+      {initials}
+    </span>
+  );
+}
+
 export function StatusBadge({ status }: { status: UserStatus }) {
   return <Badge tone={statusTone[status]}>{statusLabels[status]}</Badge>;
 }
@@ -396,11 +415,14 @@ export function UsersPage() {
           header: "Name",
           enableHiding: false,
           cell: ({ row }) => (
-            <span className="font-medium">
-              {row.original.name}
-              {row.original.id === me?.user.id && (
-                <span className="ml-2 text-xs text-muted-foreground">(you)</span>
-              )}
+            <span className="flex items-center gap-3">
+              <Avatar user={row.original} />
+              <span className="font-medium">
+                {row.original.name}
+                {row.original.id === me?.user.id && (
+                  <span className="ml-2 text-xs text-muted-foreground">(you)</span>
+                )}
+              </span>
             </span>
           ),
         }),
@@ -410,7 +432,9 @@ export function UsersPage() {
         }),
         helper.accessor("role", {
           header: "Role",
-          cell: ({ getValue }) => roleNames.get(getValue()) ?? getValue(),
+          cell: ({ getValue }) => (
+            <Badge tone="accent">{roleNames.get(getValue()) ?? getValue()}</Badge>
+          ),
         }),
         helper.accessor("status", {
           header: "Status",
@@ -448,58 +472,76 @@ export function UsersPage() {
           id: "actions",
           enableHiding: false,
           enableSorting: false,
-          header: () => <span className="sr-only">Actions</span>,
+          header: "Quick actions",
           cell: ({ row }) => {
             const user = row.original;
-            if (!writer || !manageable(user)) return null;
+            const canImpersonate =
+              me?.canImpersonate && user.status === "active" && manageable(user);
+            const startImpersonating = () =>
+              impersonate.mutate(user.id, {
+                onSuccess: (result) => {
+                  startImpersonation(result, getAccessToken());
+                  void navigate("/");
+                },
+                onError: (error) => toast(error.message, "error"),
+              });
             return (
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <Button variant="ghost" size="icon" aria-label={`Actions for ${user.name}`}>
-                    <MoreHorizontal aria-hidden />
-                  </Button>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                  <DropdownMenu.Content
-                    align="end"
-                    className="z-50 min-w-44 rounded-md border bg-card p-1 shadow-md"
+              <span className="flex items-center gap-1">
+                {canImpersonate && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Impersonate ${user.name}`}
+                    onClick={startImpersonating}
                   >
-                    <MenuItem onSelect={() => setEditing(user)}>Edit</MenuItem>
-                    {user.status === "invited" && (
-                      <MenuItem
-                        onSelect={() =>
-                          resend.mutate(user.id, {
-                            onSuccess: () => toast(`A new invitation went to ${user.email}.`),
-                            onError: (error) => toast(error.message, "error"),
-                          })
-                        }
+                    Impersonate
+                  </Button>
+                )}
+                {me && can(me, "audit:read") && (
+                  <Button variant="ghost" size="sm" asChild>
+                    <Link
+                      to={`/audit?search=${encodeURIComponent(user.email)}`}
+                      aria-label={`Activity of ${user.name}`}
+                    >
+                      Activity
+                    </Link>
+                  </Button>
+                )}
+                {writer && manageable(user) && (
+                  <DropdownMenu.Root>
+                    <DropdownMenu.Trigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={`Actions for ${user.name}`}>
+                        <MoreHorizontal aria-hidden />
+                      </Button>
+                    </DropdownMenu.Trigger>
+                    <DropdownMenu.Portal>
+                      <DropdownMenu.Content
+                        align="end"
+                        className="z-50 min-w-44 rounded-md border bg-card p-1 shadow-md"
                       >
-                        Send the invitation again
-                      </MenuItem>
-                    )}
-                    {me?.canImpersonate && user.status === "active" && (
-                      <MenuItem
-                        onSelect={() =>
-                          impersonate.mutate(user.id, {
-                            onSuccess: (result) => {
-                              startImpersonation(result, getAccessToken());
-                              void navigate("/");
-                            },
-                            onError: (error) => toast(error.message, "error"),
-                          })
-                        }
-                      >
-                        Impersonate
-                      </MenuItem>
-                    )}
-                    {user.status !== "deleted" && (
-                      <MenuItem destructive onSelect={() => setDeleting(user)}>
-                        Delete
-                      </MenuItem>
-                    )}
-                  </DropdownMenu.Content>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Root>
+                        <MenuItem onSelect={() => setEditing(user)}>Edit</MenuItem>
+                        {user.status === "invited" && (
+                          <MenuItem
+                            onSelect={() =>
+                              resend.mutate(user.id, {
+                                onSuccess: () => toast(`A new invitation went to ${user.email}.`),
+                                onError: (error) => toast(error.message, "error"),
+                              })
+                            }
+                          >
+                            Send the invitation again
+                          </MenuItem>
+                        )}
+                        {user.status !== "deleted" && (
+                          <MenuItem destructive onSelect={() => setDeleting(user)}>
+                            Delete
+                          </MenuItem>
+                        )}
+                      </DropdownMenu.Content>
+                    </DropdownMenu.Portal>
+                  </DropdownMenu.Root>
+                )}
+              </span>
             );
           },
         }),
@@ -589,6 +631,39 @@ export function UsersPage() {
         }
       />
 
+      <nav aria-label="User lists" className="flex flex-wrap gap-1 border-b">
+        {(
+          [
+            ["All users", []],
+            ["Pending invites", ["invited"]],
+            ["Suspended", ["suspended"]],
+          ] as const
+        ).map(([label, status]) => {
+          const current = view.status.join(",") === status.join(",");
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-current={current ? "page" : undefined}
+              onClick={() => setView({ status: [...status] })}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
+                current
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {label}
+            </button>
+          );
+        })}
+        <Link
+          to="/roles"
+          className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          Role definitions
+        </Link>
+      </nav>
       <form
         role="search"
         aria-label="Filter users"
