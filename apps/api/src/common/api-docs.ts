@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@umd/schemas";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -17,7 +18,7 @@ const page = (prefix: string) => `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>API reference · User Management Dashboard</title>
+    <title>API reference · ${PRODUCT_NAME}</title>
   </head>
   <body>
     <div id="app"></div>

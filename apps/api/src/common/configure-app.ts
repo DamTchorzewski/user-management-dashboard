@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@umd/schemas";
 import { type INestApplication } from "@nestjs/common";
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
@@ -62,10 +63,8 @@ export function configureApp(app: INestApplication): void {
 /** The OpenAPI document built from the Zod contracts (ADR 0002). */
 export function buildOpenApi(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle("User Management Dashboard API")
-    .setDescription(
-      "REST API of User Management Dashboard. Every body is described by a Zod schema.",
-    )
+    .setTitle(`${PRODUCT_NAME} API`)
+    .setDescription(`REST API of ${PRODUCT_NAME}. Every body is described by a Zod schema.`)
     .setVersion(appVersion)
     .setLicense("MIT", "https://opensource.org/licenses/MIT")
     .addBearerAuth({

@@ -2535,8 +2535,8 @@
     }
   },
   "info": {
-    "title": "User Management Dashboard API",
-    "description": "REST API of User Management Dashboard. Every body is described by a Zod schema.",
+    "title": "Rolegate API",
+    "description": "REST API of Rolegate. Every body is described by a Zod schema.",
     "version": "x",
     "contact": {},
     "license": {

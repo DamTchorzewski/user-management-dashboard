@@ -10,8 +10,21 @@ const { version } = JSON.parse(
   version: string;
 };
 
+// The product name lives once, in packages/schemas (product.ts); index.html takes it from there.
+const productName = /PRODUCT_NAME = "([^"]+)"/.exec(
+  readFileSync(new URL("../../packages/schemas/src/product.ts", import.meta.url), "utf8"),
+)?.[1];
+if (!productName) throw new Error("PRODUCT_NAME not found in packages/schemas/src/product.ts");
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      name: "product-name",
+      transformIndexHtml: (html) => html.replaceAll("%PRODUCT_NAME%", productName),
+    },
+  ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   define: { __APP_VERSION__: JSON.stringify(version) },
   server: {

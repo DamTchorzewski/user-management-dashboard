@@ -1,4 +1,4 @@
-import { type Permission } from "@umd/schemas";
+import { type Permission, PRODUCT_NAME } from "@umd/schemas";
 import {
   BookOpen,
   FileClock,
@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/toast";
 import { can, signOut, stopImpersonation, useSession } from "@/features/auth/session";
 import { useHealth } from "@/features/health/use-health";
-import { PRODUCT_SHORT_NAME } from "@/lib/product";
 import { cn } from "@/lib/utils";
 
 const navItems: { to: string; label: string; icon: typeof UsersRound; needs: Permission[] }[] = [
@@ -114,7 +113,7 @@ export function AppShell() {
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <ShieldHalf className="size-4" aria-hidden />
           </span>
-          <span className="hidden sm:inline">{PRODUCT_SHORT_NAME}</span>
+          <span className="hidden sm:inline">{PRODUCT_NAME}</span>
         </span>
         <span className="hidden rounded-md border px-2 py-0.5 text-xs text-muted-foreground md:inline">
           Self-hosted v{__APP_VERSION__}

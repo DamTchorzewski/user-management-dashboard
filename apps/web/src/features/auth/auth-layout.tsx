@@ -1,7 +1,7 @@
+import { PRODUCT_NAME } from "@umd/schemas";
 import { ShieldHalf } from "lucide-react";
 import { type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { PRODUCT_SHORT_NAME } from "@/lib/product";
 
 /** The frame of the signed-out pages: a centred card. */
 export function AuthLayout({
@@ -20,7 +20,7 @@ export function AuthLayout({
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <ShieldHalf className="size-4" aria-hidden />
           </span>
-          {PRODUCT_SHORT_NAME}
+          {PRODUCT_NAME}
         </span>
         <ThemeToggle />
       </header>
