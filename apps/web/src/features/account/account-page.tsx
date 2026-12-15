@@ -1,19 +1,13 @@
 import {
-  type AccessToken,
-  accessTokenListSchema,
-  type CreateAccessToken,
-  createdAccessTokenSchema,
   type Me,
   meSchema,
-  type Permission,
-  permissionLabels,
   recoveryCodesSchema,
   sessionListSchema,
   twoFactorSetupSchema,
 } from "@umd/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, KeyRound, LogOut, MonitorSmartphone, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { Copy, KeyRound, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import { PasswordMeter } from "@/components/password-meter";
 import { Alert } from "@/components/ui/alert";
@@ -21,33 +15,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Checkbox, Field, Input, Select } from "@/components/ui/input";
+import { Field, Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/components/ui/toast";
 import { signOut, updateMe, useSession } from "@/features/auth/session";
 import { ConfirmDialog } from "@/features/users/user-dialogs";
-import { api, ApiError, apiGet, apiSend } from "@/lib/api";
-
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-function formatWhen(value: string | null, empty = "Never"): string {
-  return value ? dateTime.format(new Date(value)) : empty;
-}
-
-function fieldError(error: unknown, path: string): string | undefined {
-  return error instanceof ApiError
-    ? error.fieldErrors.find((item) => item.path === path)?.message
-    : undefined;
-}
-
-function formValue(event: FormEvent<HTMLFormElement>, name: string): string {
-  return String(new FormData(event.currentTarget).get(name) ?? "");
-}
-
-async function copy(text: string): Promise<void> {
-  await navigator.clipboard.writeText(text);
-  toast("Copied to the clipboard.");
-}
+import { copy, fieldError, formatWhen, formValue } from "@/features/account/helpers";
+import { PasskeysCard } from "@/features/account/passkeys-card";
+import { api, apiGet, apiSend } from "@/lib/api";
 
 function ProfileCard({ me }: { me: Me }) {
   const save = useMutation({
@@ -480,205 +455,16 @@ function SessionsCard() {
   );
 }
 
-const EXPIRY_OPTIONS = [
-  { value: "30", label: "30 days" },
-  { value: "7", label: "7 days" },
-  { value: "90", label: "90 days" },
-  { value: "365", label: "1 year" },
-  { value: "never", label: "Never" },
-] as const;
-
-function NewTokenDialog({ held, onClose }: { held: Permission[]; onClose: () => void }) {
-  const client = useQueryClient();
-  const [scopes, setScopes] = useState<Permission[]>(
-    held.includes("users:read") ? ["users:read"] : [],
-  );
-  const create = useMutation({
-    mutationFn: (body: CreateAccessToken) =>
-      api("/account/tokens", createdAccessTokenSchema, { method: "POST", body }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ["account", "tokens"] }),
-  });
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
-      title={create.data ? "Your new token" : "New access token"}
-      description={
-        create.data
-          ? undefined
-          : "For scripts and other apps: send it as a Bearer token. It can do only what its scopes allow."
-      }
-    >
-      {create.data ? (
-        <div className="flex flex-col gap-3">
-          <Alert tone="warning">Copy the token now. It is shown only once.</Alert>
-          <code className="rounded-lg border bg-muted/40 p-3 text-sm break-all">
-            {create.data.secret}
-          </code>
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => void copy(create.data.secret)}>
-              <Copy aria-hidden /> Copy
-            </Button>
-            <Button onClick={onClose}>Done</Button>
-          </div>
-        </div>
-      ) : (
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const expiry = formValue(event, "expires");
-            create.mutate({
-              name: formValue(event, "name"),
-              scopes,
-              expiresInDays: expiry === "never" ? null : (Number(expiry) as 7 | 30 | 90 | 365),
-            });
-          }}
-        >
-          {create.error && !fieldError(create.error, "name") && (
-            <Alert tone="error">{create.error.message}</Alert>
-          )}
-          <Field
-            id="token-name"
-            label="Name"
-            hint="What it is for, e.g. Nightly export."
-            error={fieldError(create.error, "name")}
-          >
-            {(aria) => <Input {...aria} name="name" required maxLength={60} />}
-          </Field>
-          <Field id="token-expires" label="Expires after">
-            {(aria) => (
-              <Select {...aria} name="expires" defaultValue="30">
-                {EXPIRY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">Scopes</legend>
-            {held.map((permission) => (
-              <label key={permission} className="flex items-start gap-2 text-sm">
-                <Checkbox
-                  className="mt-0.5"
-                  checked={scopes.includes(permission)}
-                  onChange={(event) =>
-                    setScopes(
-                      event.target.checked
-                        ? [...scopes, permission]
-                        : scopes.filter((item) => item !== permission),
-                    )
-                  }
-                />
-                <span>
-                  <code className="text-xs">{permission}</code>
-                  <span className="block text-muted-foreground">
-                    {permissionLabels[permission]}
-                  </span>
-                </span>
-              </label>
-            ))}
-            {fieldError(create.error, "scopes") && (
-              <p className="text-xs text-destructive">{fieldError(create.error, "scopes")}</p>
-            )}
-          </fieldset>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={create.isPending || scopes.length === 0}>
-              Create token
-            </Button>
-          </div>
-        </form>
-      )}
-    </Dialog>
-  );
-}
-
-function TokensCard({ me }: { me: Me }) {
-  const client = useQueryClient();
-  const [creating, setCreating] = useState(false);
-  const [deleting, setDeleting] = useState<AccessToken | null>(null);
-  const tokens = useQuery({
-    queryKey: ["account", "tokens"],
-    queryFn: () => apiGet("/account/tokens", accessTokenListSchema),
-  });
-  const remove = useMutation({
-    mutationFn: (id: string) => apiSend(`/account/tokens/${id}`, { method: "DELETE" }),
-    onSuccess: () => {
-      setDeleting(null);
-      toast("Token deleted. Apps using it stop working.");
-      void client.invalidateQueries({ queryKey: ["account", "tokens"] });
-    },
-  });
-  return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <CardTitle>Access tokens</CardTitle>
-          <CardDescription>
-            Let scripts use the API as you, with only the scopes you pick.
-          </CardDescription>
-        </div>
-        <Button onClick={() => setCreating(true)}>
-          <Plus aria-hidden /> New token
-        </Button>
-      </CardHeader>
-      <CardContent>
-        {tokens.isError && <Alert tone="error">{tokens.error.message}</Alert>}
-        {tokens.data?.length === 0 && (
-          <p className="text-sm text-muted-foreground">No tokens yet.</p>
-        )}
-        <ul className="flex flex-col divide-y">
-          {tokens.data?.map((token) => (
-            <li key={token.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {token.name}
-                  <code className="text-xs text-muted-foreground">{token.prefix}…</code>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {token.scopes.join(", ")} · expires {formatWhen(token.expiresAt)} · last used{" "}
-                  {formatWhen(token.lastUsedAt)}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Delete ${token.name}`}
-                onClick={() => setDeleting(token)}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-      {creating && <NewTokenDialog held={me.permissions} onClose={() => setCreating(false)} />}
-      {deleting && (
-        <ConfirmDialog
-          title={`Delete ${deleting.name}?`}
-          description="Apps using this token stop working at once."
-          action="Delete token"
-          pending={remove.isPending}
-          onConfirm={() => remove.mutate(deleting.id)}
-          onClose={() => setDeleting(null)}
-        />
-      )}
-    </Card>
-  );
-}
-
 export function AccountPage() {
   const session = useSession();
   if (session.status !== "signed_in") return null;
   const { me } = session;
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <PageHeader title="Account" description="Your profile, password and how you sign in." />
+      <PageHeader
+        title="Account"
+        description="Your profile, password, passkeys and how you sign in. API keys moved to API keys & webhooks."
+      />
       {me.impersonator && (
         <Alert tone="warning">
           You are acting as someone else. Their account settings are theirs to change.
@@ -688,9 +474,9 @@ export function AccountPage() {
         <>
           <ProfileCard me={me} />
           <PasswordCard me={me} />
+          <PasskeysCard />
           <TwoFactorCard me={me} />
           <SessionsCard />
-          <TokensCard me={me} />
         </>
       )}
     </div>

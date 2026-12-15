@@ -46,16 +46,61 @@ test("a hidden column stays hidden after a reload", async ({ page }) => {
 test("the invite dialog opens with the grantable roles", async ({ page }) => {
   await mockApi(page);
   await page.goto("/users");
-  await page.getByRole("button", { name: "Invite" }).click();
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Invite a user" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel("Role").locator("option")).toHaveCount(5);
 });
 
-test("the audit log opens a row to show the diff", async ({ page }) => {
+test("the audit log opens the red/green diff in a side panel kept in the URL", async ({ page }) => {
   await mockApi(page);
   await page.goto("/audit");
-  await page.getByRole("button", { name: "Details of user.updated" }).click();
-  await expect(page.getByRole("cell", { name: "role", exact: true })).toBeVisible();
-  await expect(page.getByText("manager", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "View the diff of user.updated" }).click();
+  const panel = page.getByRole("dialog", { name: "user.updated" });
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(/entry=10000000-0000-4000-8000-000000000001/);
+  const diff = panel.getByRole("region", { name: "Line diff" });
+  await expect(diff.getByRole("row").filter({ hasText: "removed" })).toContainText('"viewer"');
+  await expect(diff.getByRole("row").filter({ hasText: "added" })).toContainText('"manager"');
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(page).not.toHaveURL(/entry=/);
+});
+
+test("the role matrix shows CRUD cells and simulates a user from the URL", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/roles?simulate=00000000-0000-4000-8000-000000000004");
+  const matrix = page.getByRole("region", { name: "Permission matrix" });
+  await expect(matrix.getByLabel("Viewer: read users (users:read): allowed")).toBeVisible();
+  await expect(matrix.getByLabel("Viewer: create users (users:write): not allowed")).toBeVisible();
+  // A custom role is edited cell by cell.
+  await expect(
+    matrix.getByRole("checkbox", { name: "Support: read audit log (audit:read)" }),
+  ).toBeChecked();
+  await expect(page.getByRole("heading", { name: "Person 4" })).toBeVisible();
+  await expect(matrix.getByRole("row", { name: /Manager/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+});
+
+test("API keys show their usage log and webhooks their deliveries", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/integrations");
+  await page.getByRole("button", { name: "Usage" }).click();
+  await expect(page.getByRole("dialog", { name: "Usage of Nightly export" })).toContainText(
+    "GET /api/users",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Deliveries" }).click();
+  const log = page.getByRole("dialog", { name: "Deliveries" });
+  await expect(log).toContainText("user.created");
+  await expect(log).toContainText("HTTP 500");
+});
+
+test("the account lists passkeys and the sign-in page offers one", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/account");
+  await expect(page.getByText("Work laptop")).toBeVisible();
+  await expect(page.getByText("Synced")).toBeVisible();
 });

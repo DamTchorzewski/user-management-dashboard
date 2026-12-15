@@ -1,6 +1,7 @@
-import { UsersRound } from "lucide-react";
+import { ShieldHalf } from "lucide-react";
 import { type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { PRODUCT_SHORT_NAME } from "@/lib/product";
 
 /** The frame of the signed-out pages: a centred card. */
 export function AuthLayout({
@@ -17,9 +18,9 @@ export function AuthLayout({
       <header className="flex items-center justify-between px-4 py-4">
         <span className="flex items-center gap-2 font-semibold">
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <UsersRound className="size-4" aria-hidden />
+            <ShieldHalf className="size-4" aria-hidden />
           </span>
-          User Management
+          {PRODUCT_SHORT_NAME}
         </span>
         <ThemeToggle />
       </header>

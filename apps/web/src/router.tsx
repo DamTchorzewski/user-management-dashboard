@@ -11,6 +11,7 @@ import {
 } from "@/features/auth/password-pages";
 import { SignInPage } from "@/features/auth/sign-in-page";
 import { OverviewPage } from "@/features/dashboard/overview-page";
+import { IntegrationsPage } from "@/features/integrations/integrations-page";
 import { RolesPage } from "@/features/roles/roles-page";
 import { ImportPage } from "@/features/users/import-page";
 import { UsersPage } from "@/features/users/users-page";
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
                   </RequirePermission>
                 ),
               },
+              { path: "integrations", element: <IntegrationsPage /> },
               { path: "account", element: <AccountPage /> },
               { path: "*", element: <NotFoundPage /> },
             ],

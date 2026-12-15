@@ -33,7 +33,7 @@ export async function createTestApp(): Promise<{
 /** Empties every table between tests; the built-in roles stay, custom ones go. */
 export async function resetDatabase(db: Database): Promise<void> {
   await db.execute(
-    sql`truncate table audit_logs, login_attempts, access_tokens, recovery_codes, one_time_tokens, retired_refresh_tokens, sessions, users restart identity cascade`,
+    sql`truncate table webhook_deliveries, webhooks, used_webauthn_challenges, passkeys, access_token_uses, audit_logs, login_attempts, access_tokens, recovery_codes, one_time_tokens, retired_refresh_tokens, sessions, users restart identity cascade`,
   );
   await db.execute(sql`delete from roles where built_in = false`);
 }

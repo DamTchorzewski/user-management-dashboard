@@ -34,7 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -343,7 +343,11 @@ export function UsersPage() {
       const old = previous.scope === selectionScope ? previous.rows : {};
       return { scope: selectionScope, rows: typeof update === "function" ? update(old) : update };
     });
-  const [inviting, setInviting] = useState(false);
+  // The "Invite user" button of the top bar opens the dialog here.
+  const location = useLocation();
+  const [inviting, setInviting] = useState(
+    Boolean((location.state as { invite?: boolean } | null)?.invite),
+  );
   const [editing, setEditing] = useState<User | null>(null);
   const [deleting, setDeleting] = useState<User | null>(null);
   const remove = useDeleteUser();
@@ -414,14 +418,23 @@ export function UsersPage() {
         }),
         helper.accessor("twoFactorEnabled", {
           id: "twoFactor",
-          header: "2FA",
+          header: "Passkeys / 2FA",
           enableSorting: false,
-          cell: ({ getValue }) =>
-            getValue() ? (
-              <Badge tone="success">On</Badge>
-            ) : (
-              <span className="text-muted-foreground">Off</span>
-            ),
+          cell: ({ row }) => {
+            const { passkeyCount, twoFactorEnabled } = row.original;
+            if (passkeyCount === 0 && !twoFactorEnabled)
+              return <Badge tone="warning">Password only</Badge>;
+            return (
+              <span className="flex flex-wrap gap-1">
+                {passkeyCount > 0 && (
+                  <Badge tone="success">
+                    {passkeyCount} passkey{passkeyCount === 1 ? "" : "s"}
+                  </Badge>
+                )}
+                {twoFactorEnabled && <Badge tone="accent">TOTP</Badge>}
+              </span>
+            );
+          },
         }),
         helper.accessor("lastLoginAt", {
           header: "Last sign-in",
