@@ -1,6 +1,6 @@
 {
   "name": "@umd/api",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NestJS API of User Management Dashboard.",
   "author": "DamReboot IT Damian Chabracki",
   "license": "MIT",

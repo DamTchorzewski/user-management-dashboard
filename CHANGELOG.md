@@ -2,6 +2,16 @@
 
 All notable changes to User Management Dashboard. The format follows [Keep a Changelog](https://keepachangelog.com) and the
 versions follow [SemVer](https://semver.org).
+## [1.0.1] - 2026-12-15
+
+### Fixes
+
+- **deps:** Security floors for glob, minimatch and esbuild
+
+### Documentation
+
+- **repository:** The short description and the website link
+- **images:** A new social preview in the shared layout
 ## [1.0.0] - 2026-12-15
 
 ### Features
