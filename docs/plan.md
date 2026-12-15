@@ -72,7 +72,26 @@ is in brackets.
   printed to the log, sample users, audit entries and failed sign-ins so the dashboard is not empty. (M3)
 - Webhooks with an HMAC-SHA256 signature for user and role events. (**v1.1**)
 
-**Not in v1.0** (ideas for `1.x`): SSO (OIDC/SAML), SCIM, organisations/multi-tenancy, passkeys, audit retention.
+**Not in v1.0** (ideas for `1.x`): SSO (OIDC/SAML), SCIM, organisations/multi-tenancy, audit retention.
+
+## v1.1: security and integration features (owner's list, 2026-12-15)
+
+From the owner's visual concept and feature list of 2026-12-15 (the concept image stays outside the repository: it
+shows invented people and e-mails). Checked against the code first; one pull request (`feat/concept-2026`).
+
+| Feature                                                                             | Before                                                     | v1.1                                                                                                                                             |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Passkeys (WebAuthn, SimpleWebAuthn) next to TOTP                                    | missing                                                    | register, rename and remove passkeys in the account; sign in with a passkey alone (it is phishing-resistant multi-factor), password + TOTP stays |
+| Visual RBAC matrix (roles × resources × create/read/update/delete), "simulate as X" | roles page with permission checkboxes                      | a matrix derived from the permissions, editable for custom roles; simulation shows what one user (and each of their tokens) may do               |
+| Scoped API keys with expiry and a usage log                                         | personal access tokens with scopes and expiry, last use    | a usage log per key (time, method, path, status, IP), kept 90 days                                                                               |
+| Webhooks: signed, retried, with a delivery log                                      | planned for v1.1                                           | HMAC-SHA256 signature, retries with backoff (6 attempts), delivery log with redelivery, a test event, permission `webhooks:manage`               |
+| Red/green diff viewer of before/after in the audit log                              | a table of changed fields                                  | a side panel with a line diff of the before/after JSON                                                                                           |
+| Scalar for the OpenAPI docs                                                         | Swagger UI at `/api/docs`                                  | Scalar at `/api/docs`, served from the image (no CDN, CSP kept); the document stays at `/api/docs-json`                                          |
+| Server-side table state in the URL (nuqs)                                           | done in M4 (users table); audit log kept filters in memory | the audit log filters, sort and page in the URL too                                                                                              |
+| Look of the concept: deep navy, blue accent, KPI cards with sparklines              | light and dark themes                                      | dark navy theme by default, KPI cards with sparklines, permission table, audit diff side panel; WCAG 2.2 AA in both themes                       |
+
+The product keeps the name "User Management Dashboard" in one place (`apps/web/src/lib/product.ts` and the API
+title); the suggested brand from the concept is not adopted ("Sentinel" is a crowded name in security).
 
 ## Architecture
 
@@ -112,7 +131,8 @@ M2 and M3 ship as one pull request (the admin API), M4 as the second, M5 as the 
 ## Old code
 
 The Express API (`backend/`), the page (`frontend/`), `package-lock.json` and the committed `users.db` are removed in
-M0; the history keeps them. Nothing of the old data model survives except the idea: a user with a name, an e-mail and
+M0. The `users.db` was also removed from the whole history on 2026-12-15 (rewrite and force push, see
+[decisions.md](decisions.md)). Nothing of the old data model survives except the idea: a user with a name, an e-mail and
 a login.
 
 ## Open decisions
