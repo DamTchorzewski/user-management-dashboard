@@ -30,11 +30,11 @@ database password.
 
 ## Workflows
 
-| Workflow      | When                                 | Does                                                                  |
-| ------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| `ci.yml`      | every pull request, called by others | format, lint, types, unit tests, audit; e2e (desktop + mobile)        |
-| `build.yml`   | push to `develop` or `main`          | CI (e2e on `main`), image build, `docker compose up` smoke test       |
-| `release.yml` | push of a `v*` tag                   | CI, multi-arch image to GHCR with SBOM and provenance, GitHub Release |
+| Workflow      | When                                 | Does                                                                     |
+| ------------- | ------------------------------------ | ------------------------------------------------------------------------ |
+| `ci.yml`      | every pull request, called by others | format, lint, types, unit tests, audit; e2e (desktop + mobile); gitleaks |
+| `build.yml`   | push to `develop` or `main`          | CI (e2e on `main`), image build, `docker compose up` smoke test          |
+| `release.yml` | push of a `v*` tag                   | CI, multi-arch image to GHCR with SBOM and provenance, GitHub Release    |
 
 No secrets: the image is pushed with the built-in `GITHUB_TOKEN`. There is no hosted instance, so no deploy and no
 weekly health check ([decisions.md](decisions.md)).

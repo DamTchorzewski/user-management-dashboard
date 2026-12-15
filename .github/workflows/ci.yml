@@ -1,7 +1,7 @@
 # CI: the quality gate. Formatting (Prettier), lint (ESLint), types (tsc), unit tests (Vitest) and the production
 # dependency audit; then, in their own jobs, the integration tests of the API against real PostgreSQL
 # (Testcontainers) and the end-to-end tests of the web app (Playwright + axe-core, desktop + mobile) against the
-# built app with the API answered by fixtures.
+# built app with the API answered by fixtures; and gitleaks over the whole history (secrets job).
 #
 # Triggers: every pull request, manual run, and `workflow_call` (build.yml on main and develop, release.yml on a
 # tag). No `push` trigger: a branch with a pull request would be checked twice. Before a PR run `pnpm check`.
@@ -143,3 +143,27 @@ jobs:
             apps/web/playwright-report/
             apps/web/test-results/
           retention-days: 7
+
+  secrets:
+    name: Secrets in the history
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The binary from the gitleaks release, checked against its pinned checksum (the action needs a licence key for
+      # some accounts; the tool itself is MIT). Findings checked by hand are listed in .gitleaksignore.
+      - name: gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --exit-code 1 .
