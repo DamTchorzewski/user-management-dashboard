@@ -1,41 +1,42 @@
 # Status
 
-What works, what is next, and what waits for the owner. As of 2026-12-15.
+What works, what is left and what waits for the owner, per milestone of [plan.md](plan.md). As of 2026-12-15.
 
-## Done
+| Milestone | Branch                    | State | Notes                                                                                                                                                                                   |
+| --------- | ------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0        | `feat/bootstrap-monorepo` | done  | pnpm monorepo, NestJS API with health and OpenAPI, React shell with themes, lint/format/commit hooks, Vitest, Playwright with axe, Dockerfile, compose, CI/Build/Release                |
+| M1        | `feat/users-api`          | done  | Drizzle schema and migrations on start, users CRUD with search, filters, sort and paging, one error shape, Testcontainers integration tests                                             |
+| M2 + M3   | `feat/admin-api`          | done  | argon2id, JWT + rotating refresh cookie, sessions, lockout, rate limit, TOTP 2FA, invitations and reset; roles and custom roles, audit log, bulk, impersonation, CSV, KPI, tokens, seed |
+| M4        | `feat/web-dashboard`      | done  | sign-in with 2FA, overview, users table with URL state, import wizard, roles, audit log with diff, account; e2e on desktop and mobile with axe in both themes                           |
+| M5        | `feat/launch`             | done  | README with banner, badges, hero GIF, comparison and screenshots; CHANGELOG; [security review](security-review.md) with its fixes; audit log export; seed on `docker compose up`        |
+| v1.1      |                           | later | webhooks with an HMAC-SHA256 signature for user and role events                                                                                                                         |
 
-- **M0 Bootstrap**: pnpm monorepo (`apps/api`, `apps/web`, `packages/schemas`), NestJS API with `/api/health` and
-  the OpenAPI document, React shell with themes, ESLint/Prettier/husky/commitlint, Vitest, Playwright (smoke,
-  WCAG 2.2 AA, theme, reduced motion), Dockerfile, `docker compose up`, CI/Build/Release workflows, community files.
+## What M5 added
 
-- **M1 Users API**: Drizzle schema and SQL migrations applied on start, `GET/POST /api/users`,
-  `GET/PATCH/DELETE /api/users/:id` with server-side search, role/status filters, sorting and pagination, one error
-  shape (`ErrorResponse`) with field errors, the OpenAPI contract committed as `apps/api/openapi.json`, health with a
-  database check, integration tests against PostgreSQL 18 (Testcontainers).
+- **Audit log export**: `GET /api/audit/export?format=csv|json` with the filters of the list, `audit:read` only,
+  itself recorded as `audit.exported`; CSV and JSON buttons on the audit page.
+- **Security fixes** from the review: spreadsheet formulas disarmed in every CSV export, one-time links (reset,
+  invitation) that cannot be used twice by parallel requests, a `Permissions-Policy` header.
+- **Sample data with made-up names** (no real person) and readable failure reasons on the overview.
+- **README images** from `tools/readme-images` (profile `user-management-dashboard`) against a local run with the
+  sample data: banner, `showcase.jpg`, `desktop-themes.jpg`, `mobile.jpg`, `hero.gif` (14.6 s) and
+  `social-preview.png` (1280 × 640) for the GitHub setting.
+- **`CHANGELOG.md`** from the commits by git-cliff (`pnpm changelog`).
 
-- **M2 Authentication**: argon2id passwords with a zxcvbn check, 15-minute JWT access tokens and a rotating refresh
-  cookie with reuse detection, sessions list (device, IP, User-Agent) and sign-out everywhere, lockout after 5
-  failures, rate limit on the sign-in routes, TOTP 2FA with QR and 10 recovery codes, invitations (24 h) and password
-  reset (30 min) by e-mail through Mailpit.
-- **M3 Permissions and audit**: roles table with the 4 permissions and custom roles, `@RequirePermissions()` guard,
-  anti-escalation rules shared with the web app, statuses with soft delete, bulk actions, SuperAdmin impersonation,
-  CSV import (preview + commit) and CSV/JSON export, audit log with before/after and diff, KPI overview, personal
-  access tokens with scopes and expiry, first SuperAdmin and sample data on start (`pnpm --filter @umd/api db:seed`).
+## Left before v1.0.0
 
-- **M4 Web dashboard**: sign-in with 2FA and recovery codes, forgot/reset password, accept invitation; overview
-  with KPI cards, sign-ups chart, roles split and recent failed sign-ins; users table with server paging,
-  multi-column sort, filters, search and hidden columns kept in the URL, bulk bar, invite/edit dialogs,
-  impersonation with a banner, CSV import preview and CSV/JSON export of the current view; roles with custom roles;
-  audit log with the before/after diff; account (profile, password, sessions, 2FA, recovery codes, access tokens).
-  Navigation follows the permissions. Playwright covers every page on desktop and mobile with axe in both themes.
+- The release itself: a release pull request `develop` → `main`, the version `1.0.0` in the `package.json` files, a
+  regenerated `CHANGELOG.md` and the tag `v1.0.0`, which builds and pushes the image to GHCR. Waits for the owner's
+  word.
+- The comparison table in the README is written from what the products publish; check it against their sites on the
+  day of the release.
 
-## Next
+## Waiting for the owner
 
-M5 (launch) as in [plan.md](plan.md): README and screenshots, CHANGELOG, security review, launch checklist; webhooks
-in `v1.1`.
-
-## Owner steps
-
-- Decide whether to rewrite the old history: commits from 2025 keep a `users.db` with personal data (an e-mail and
-  a name). Removing it needs a history rewrite and a force push.
-- The settings checklist in [repository.md](repository.md).
+- **The word for the release** (`v1.0.0`, see above).
+- **Old history**: commits from 2025 keep the old `users.db` with personal data (an e-mail and a name). Removing it
+  needs a history rewrite and a force push; nothing was rewritten.
+- **GitHub settings** from [repository.md](repository.md): pull request and ruleset settings, code security, labels;
+  at the launch the social preview (`docs/images/social-preview.png`), Discussions, private vulnerability reporting,
+  CodeQL, and the GHCR package made public.
+- **Product name** besides the repository name, and a public read-only demo (needs a host with PostgreSQL; `1.x`).

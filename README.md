@@ -1,20 +1,30 @@
-<h1 align="center">User Management Dashboard</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
+    <img src="docs/images/banner-light.png" alt="User Management Dashboard: self-hosted admin panel for users, roles and an audit trail" width="100%">
+  </picture>
+</p>
 
 <p align="center"><b>Users, roles and an audit trail for your app or team, on your own server.</b><br>
 Invite people by e-mail, give them roles checked on the server and in the UI, require an authenticator app, see who
 changed what, and move the list in and out as CSV. One <code>docker compose up</code>.</p>
 
 <p align="center">
-  <a href="https://github.com/DamTchorzewski/user-management-dashboard/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/user-management-dashboard/build.yml?branch=develop&style=flat&label=build"></a>
+  <a href="https://github.com/DamTchorzewski/user-management-dashboard/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/user-management-dashboard/ci.yml?branch=develop&style=flat&label=CI"></a>
+  <a href="https://github.com/DamTchorzewski/user-management-dashboard/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/DamTchorzewski/user-management-dashboard?style=flat&color=4f46e5&include_prereleases"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4f46e5?style=flat"></a>
   <img alt="NestJS 12" src="https://img.shields.io/badge/NestJS-12-4f46e5?style=flat">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-4f46e5?style=flat">
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4f46e5?style=flat">
+  <a href="https://github.com/DamTchorzewski/user-management-dashboard/pkgs/container/user-management-dashboard"><img alt="Docker image on GHCR" src="https://img.shields.io/badge/docker-ghcr.io-4f46e5?style=flat&logo=docker&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, and the audit log entry with the before and after of the change" width="100%">
 </p>
 
 > **Status:** feature-complete for `v1.0.0` on `develop` (2026-12-15), rebuilt from the older Express + SQLite
-> `User-management-app`. Before the release come the hero animation, the screenshots and the comparison table; see
-> [docs/status.md](docs/status.md).
+> `User-management-app`. The release waits for the owner's settings and word; see [docs/status.md](docs/status.md).
 
 ## Features
 
@@ -31,8 +41,19 @@ changed what, and move the list in and out as CSV. One <code>docker compose up</
   act as a user, with a banner and an audit entry.
 - **CSV import with a preview** that reports every bad row before anything is written, and CSV/JSON export of the
   current view.
-- **Audit log** of every change: who, when, action, record, IP and a before/after diff; a KPI overview and personal
-  access tokens with scopes and an expiry.
+- **Audit log** of every change: who, when, action, record, IP and a before/after diff, filtered and exported as CSV
+  or JSON; a KPI overview and personal access tokens with scopes and an expiry.
+
+How it compares (2026-12; prices and plans change, check the products' sites):
+
+|                      | User Management Dashboard   | Keycloak admin console                     | Auth0 / Clerk dashboards            |
+| -------------------- | --------------------------- | ------------------------------------------ | ----------------------------------- |
+| Where it runs        | your server, one compose up | your server (Java, Quarkus)                | their cloud, hosted service         |
+| License              | MIT                         | Apache 2.0                                 | proprietary, priced per active user |
+| What it is           | users, roles and audit      | a full identity provider (SSO, OIDC, SAML) | a full identity platform            |
+| Size of what you run | one Node app + PostgreSQL   | a JVM server + a database                  | nothing (and no control of it)      |
+
+It is not an identity provider: there is no SSO, OIDC or SAML in 1.0 (see [plan.md](docs/plan.md)).
 
 ## Quick start
 
@@ -70,6 +91,17 @@ team, and a readable reference for a modern full-stack TypeScript project.
 | Hosting  | Docker image on GHCR (`linux/amd64`, `linux/arm64`), docker compose                       |
 
 Code, commits and documentation are in English.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/desktop-themes.jpg" alt="The users table in the light theme and the overview in the dark theme" width="100%">
+</p>
+<p align="center">
+  <img src="docs/images/mobile.jpg" alt="Four phones: the overview, the users list, the audit log in the dark theme and the roles" width="100%">
+</p>
+
+The shots are a local run with the sample data of the seed (made-up people on `sample.example.com`).
 
 ## Development
 
@@ -129,19 +161,20 @@ pull request, image build and compose smoke test on `develop` and `main`, releas
 
 ## Documentation
 
-| File                                      | Covers                                             |
-| ----------------------------------------- | -------------------------------------------------- |
-| [plan.md](docs/plan.md)                   | the roadmap to 1.0: scope, milestones              |
-| [status.md](docs/status.md)               | what works, what is next, owner steps; dated       |
-| [architecture.md](docs/architecture.md)   | containers, packages, cross-cutting rules          |
-| [decisions.md](docs/decisions.md)         | index of the decision records and other decisions  |
-| [adr/](docs/adr/)                         | architecture decision records                      |
-| [configuration.md](docs/configuration.md) | every setting, its default and effect              |
-| [deployment.md](docs/deployment.md)       | install, update, backup, releasing, workflows      |
-| [testing.md](docs/testing.md)             | test levels, commands, rules                       |
-| [frontend.md](docs/frontend.md)           | web app structure and design tokens                |
-| [privacy.md](docs/privacy.md)             | what stays on your server and what may leave it    |
-| [repository.md](docs/repository.md)       | GitHub identity and the owner's settings checklist |
+| File                                          | Covers                                             |
+| --------------------------------------------- | -------------------------------------------------- |
+| [plan.md](docs/plan.md)                       | the roadmap to 1.0: scope, milestones              |
+| [status.md](docs/status.md)                   | what works, what is next, owner steps; dated       |
+| [architecture.md](docs/architecture.md)       | containers, packages, cross-cutting rules          |
+| [decisions.md](docs/decisions.md)             | index of the decision records and other decisions  |
+| [adr/](docs/adr/)                             | architecture decision records                      |
+| [configuration.md](docs/configuration.md)     | every setting, its default and effect              |
+| [deployment.md](docs/deployment.md)           | install, update, backup, releasing, workflows      |
+| [testing.md](docs/testing.md)                 | test levels, commands, rules                       |
+| [frontend.md](docs/frontend.md)               | web app structure and design tokens                |
+| [privacy.md](docs/privacy.md)                 | what stays on your server and what may leave it    |
+| [security-review.md](docs/security-review.md) | the review before 1.0: findings, fixes, limits     |
+| [repository.md](docs/repository.md)           | GitHub identity and the owner's settings checklist |
 
 Working files stay in the git-ignored `.scratch/`.
 
