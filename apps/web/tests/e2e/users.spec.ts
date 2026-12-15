@@ -104,3 +104,19 @@ test("the account lists passkeys and the sign-in page offers one", async ({ page
   await expect(page.getByText("Work laptop")).toBeVisible();
   await expect(page.getByText("Synced")).toBeVisible();
 });
+
+test("the list tabs filter by status and rows offer quick actions", async ({ page }) => {
+  const requests: URL[] = [];
+  await mockApi(page, { usersRequests: requests });
+  await page.goto("/users");
+  const tabs = page.getByRole("navigation", { name: "User lists" });
+  await tabs.getByRole("button", { name: "Pending invites" }).click();
+  await expect(page).toHaveURL(/status=invited/);
+  await expect.poll(() => requests.at(-1)?.searchParams.get("status")).toBe("invited");
+  await tabs.getByRole("button", { name: "All users" }).click();
+  await expect(page).not.toHaveURL(/status=/);
+  await expect(page.getByRole("link", { name: "Activity of Person 2" })).toHaveAttribute(
+    "href",
+    /\/audit\?search=/,
+  );
+});
