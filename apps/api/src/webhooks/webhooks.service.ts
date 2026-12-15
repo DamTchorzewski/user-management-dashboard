@@ -22,7 +22,7 @@ import {
   type WebhookRow,
   webhooks,
 } from "../db/schema.js";
-import { assertPublicHost, signatureHeader } from "./webhook-security.js";
+import { postWebhook, signatureHeader } from "./webhook-security.js";
 
 /** Attempts in all: the first one and a retry after each delay. */
 export const MAX_ATTEMPTS = WEBHOOK_RETRY_DELAYS.length + 1;
@@ -306,15 +306,12 @@ export class WebhooksService {
     let responseBody: string | null = null;
     let error: string | null = null;
     try {
-      await assertPublicHost(hook.url, loadEnv().WEBHOOK_ALLOW_PRIVATE);
       const timestamp = Math.floor(Date.now() / 1000);
-      const response = await fetch(hook.url, {
-        method: "POST",
-        redirect: "manual",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: {
+      const response = await postWebhook(
+        hook.url,
+        {
           "Content-Type": "application/json",
-          "User-Agent": `UserManagementDashboard-Webhook/${appVersion}`,
+          "User-Agent": `${PRODUCT_NAME}-Webhook/${appVersion}`,
           "X-UMD-Event": row.event,
           "X-UMD-Delivery": row.id,
           "X-UMD-Signature": signatureHeader(
@@ -324,10 +321,12 @@ export class WebhooksService {
           ),
         },
         body,
-      });
+        { timeoutMs: TIMEOUT_MS, allowPrivate: loadEnv().WEBHOOK_ALLOW_PRIVATE },
+      );
       responseStatus = response.status;
-      responseBody = (await response.text().catch(() => "")).slice(0, 1000);
-      if (!response.ok) error = `The receiver answered ${response.status}.`;
+      responseBody = response.body;
+      const ok = response.status >= 200 && response.status < 300;
+      if (!ok) error = `The receiver answered ${response.status}.`;
     } catch (caught) {
       error = caught instanceof Error ? caught.message.slice(0, 500) : "The request failed.";
     }

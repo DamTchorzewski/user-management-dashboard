@@ -1,6 +1,11 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { assertPublicHost, isPrivateAddress, signatureHeader } from "./webhook-security.js";
+import {
+  assertPublicHost,
+  isPrivateAddress,
+  publicLookup,
+  signatureHeader,
+} from "./webhook-security.js";
 
 describe("signatureHeader", () => {
   it("signs the timestamp and the raw body with HMAC-SHA256", () => {
@@ -24,16 +29,30 @@ describe("isPrivateAddress", () => {
     "fd00::1",
     "fe80::1",
     "::ffff:127.0.0.1",
+    "::ffff:7f00:1",
+    "::ffff:a9fe:a9fe",
+    "::",
+    "::7f00:1",
+    "64:ff9b::a9fe:a9fe",
+    "2002:7f00:1::1",
+    "fec0::1",
+    "ff02::1",
+    "FD12:3456::1",
   ])("treats %s as private", (ip) => {
     expect(isPrivateAddress(ip)).toBe(true);
   });
 
-  it.each(["8.8.8.8", "172.32.0.1", "93.184.216.34", "2606:4700::1111"])(
-    "treats %s as public",
-    (ip) => {
-      expect(isPrivateAddress(ip)).toBe(false);
-    },
-  );
+  it.each([
+    "8.8.8.8",
+    "172.32.0.1",
+    "93.184.216.34",
+    "2606:4700::1111",
+    "::ffff:808:808",
+    "64:ff9b::808:808",
+    "2002:808:808::1",
+  ])("treats %s as public", (ip) => {
+    expect(isPrivateAddress(ip)).toBe(false);
+  });
 });
 
 describe("assertPublicHost", () => {
@@ -46,5 +65,22 @@ describe("assertPublicHost", () => {
 
   it("accepts a public IP", async () => {
     await expect(assertPublicHost("https://8.8.8.8/hook", false)).resolves.toBeUndefined();
+  });
+});
+
+describe("assertPublicHost with the forms new URL() produces", () => {
+  it("refuses an IPv4-mapped IPv6 loopback, which URL rewrites to hex", async () => {
+    await expect(assertPublicHost("http://[::ffff:127.0.0.1]/hook", false)).rejects.toThrow(
+      /private network/,
+    );
+  });
+});
+
+describe("publicLookup", () => {
+  it("refuses a name that resolves to loopback at connect time", async () => {
+    const error = await new Promise<Error | null>((resolve) =>
+      publicLookup("localhost", {}, (caught) => resolve(caught)),
+    );
+    expect(error?.message).toMatch(/private network/);
   });
 });
