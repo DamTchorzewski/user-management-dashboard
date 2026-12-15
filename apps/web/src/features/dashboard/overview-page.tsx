@@ -20,7 +20,6 @@ const failureReasons: Record<string, string> = {
   wrong_code: "Wrong 2FA code",
   wrong_recovery_code: "Wrong recovery code",
   wrong_passkey: "Passkey not verified",
-  wrong_passkey: "Passkey not verified",
   status_invited: "Invitation not accepted yet",
   status_suspended: "Account suspended",
   status_deleted: "Account deleted",
