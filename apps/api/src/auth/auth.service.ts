@@ -15,6 +15,7 @@ import {
   type ResetPassword,
   type Session,
   SUPERADMIN,
+  PRODUCT_NAME,
 } from "@umd/schemas";
 import { and, desc, eq, gt, isNull, ne } from "drizzle-orm";
 import { AuditService } from "../audit/audit.service.js";
@@ -411,7 +412,7 @@ export class AuthService {
     return this.mail.send(
       linkEmail({
         to: user.email,
-        subject: "You are invited to User Management Dashboard",
+        subject: `You are invited to ${PRODUCT_NAME}`,
         greeting: `Hello ${user.name},`,
         lines: [
           `${invitedBy} invited you. Choose a password to finish your account; the link works for ${INVITATION_HOURS} hours.`,

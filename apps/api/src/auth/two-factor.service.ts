@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
-import { type RecoveryCodes, type TwoFactorSetup } from "@umd/schemas";
+import { type RecoveryCodes, type TwoFactorSetup, PRODUCT_NAME } from "@umd/schemas";
 import { and, eq, isNull } from "drizzle-orm";
 import { generateSecret, generateURI, verify } from "otplib";
 import QRCode from "qrcode";
@@ -10,7 +10,7 @@ import { recoveryCodes, type UserRow, users } from "../db/schema.js";
 import { PasswordService } from "./password.service.js";
 import { AUTH_KEYS, type AuthKeys, decrypt, encrypt, sha256 } from "./secrets.js";
 
-const ISSUER = "User Management Dashboard";
+const ISSUER = PRODUCT_NAME;
 const RECOVERY_CODE_COUNT = 10;
 const RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 

@@ -16,6 +16,7 @@ import {
   type PasskeyLogin,
   type PasskeyOptions,
   type RegisterPasskey,
+  PRODUCT_NAME,
 } from "@umd/schemas";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { AuditService } from "../audit/audit.service.js";
@@ -48,7 +49,7 @@ export function relyingParty(env = loadEnv()): { id: string; origin: string; nam
   return {
     id: env.WEBAUTHN_RP_ID ?? url.hostname,
     origin: url.origin,
-    name: "User Management Dashboard",
+    name: PRODUCT_NAME,
   };
 }
 

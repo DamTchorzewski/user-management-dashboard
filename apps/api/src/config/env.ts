@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@umd/schemas";
 import { z } from "zod";
 
 /**
@@ -29,7 +30,7 @@ const envSchema = z.object({
   SMTP_URL: z.preprocess(emptyToUndefined, z.string().optional()),
   MAIL_FROM: z.preprocess(
     emptyToUndefined,
-    z.string().default("User Management Dashboard <no-reply@localhost>"),
+    z.string().default(`${PRODUCT_NAME} <no-reply@localhost>`),
   ),
   /** Sign-in, 2FA, reset and invitation requests allowed per IP and minute. */
   AUTH_RATE_LIMIT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).default(10)),

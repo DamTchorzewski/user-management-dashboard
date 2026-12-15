@@ -7,6 +7,7 @@ import {
   WEBHOOK_RETRY_DELAYS,
   type WebhookDelivery,
   type WebhookSecret,
+  PRODUCT_NAME,
 } from "@umd/schemas";
 import { and, desc, eq, inArray, lt, lte, sql } from "drizzle-orm";
 import { AuditService } from "../audit/audit.service.js";
@@ -224,7 +225,7 @@ export class WebhooksService {
           id: randomUUID(),
           event: "ping",
           createdAt: new Date().toISOString(),
-          message: "A test event from User Management Dashboard.",
+          message: `A test event from ${PRODUCT_NAME}.`,
         },
         nextAttemptAt: null,
       })
