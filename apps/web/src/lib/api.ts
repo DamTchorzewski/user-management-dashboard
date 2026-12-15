@@ -126,6 +126,21 @@ export function apiGet<T extends z.ZodType>(
 }
 
 /** A query string from the set values, in a stable order. */
+/** Saves a file the API sends (it needs the access token, so not a plain link). */
+export async function downloadFile(path: string, fallbackName: string): Promise<void> {
+  const response = await apiFetch(path);
+  const blob = await response.blob();
+  const name =
+    /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ??
+    fallbackName;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function queryString(params: Record<string, string | number | undefined | null>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {

@@ -25,7 +25,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from "nuqs";
-import { api, apiFetch, apiSend, queryString } from "@/lib/api";
+import { api, apiSend, downloadFile, queryString } from "@/lib/api";
 
 /** The table state, kept in the URL (nuqs), so a filtered view can be shared and survives a reload. */
 export interface UsersView {
@@ -205,19 +205,12 @@ export function useImport() {
   });
 }
 
-/** Downloads the export through the API (it needs the access token, so not a plain link). */
-export async function downloadExport(query: string, format: "csv" | "json"): Promise<void> {
-  const response = await apiFetch(`/users/export${query}${query ? "&" : "?"}format=${format}`);
-  const blob = await response.blob();
-  const name =
-    /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ??
-    `users.${format}`;
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
+/** Downloads the export of the current view. */
+export function downloadExport(query: string, format: "csv" | "json"): Promise<void> {
+  return downloadFile(
+    `/users/export${query}${query ? "&" : "?"}format=${format}`,
+    `users.${format}`,
+  );
 }
 
 export type { ListUsersQuery };

@@ -1,11 +1,11 @@
 import { type INestApplication } from "@nestjs/common";
-import { builtInRoles, type RoleInfo, type StatsOverview } from "@umd/schemas";
+import { type AuditEntry, builtInRoles, type RoleInfo, type StatsOverview } from "@umd/schemas";
 import { Logger } from "@nestjs/common";
 import { count } from "drizzle-orm";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { type Database } from "../src/db/database.js";
-import { users } from "../src/db/schema.js";
+import { auditLogs, users } from "../src/db/schema.js";
 import { ensureAdmin, SAMPLE_DOMAIN, seedSampleData } from "../src/seed/seed.js";
 import { actor, createTestApp, createUser, resetDatabase, signIn } from "./app.js";
 
@@ -142,5 +142,50 @@ describe("roles, stats and seed", () => {
     expect(stats.failedLogins.recent.length).toBeGreaterThan(0);
     expect(stats.roles.some((role) => role.key === "support")).toBe(true);
     expect(SAMPLE_DOMAIN).toBe("sample.example.com");
+  });
+
+  it("exports the filtered audit log as CSV and JSON, with formula cells disarmed", async () => {
+    const admin = await actor(app, db, "admin@example.com", "admin");
+    const viewer = await actor(app, db, "viewer@example.com", "viewer");
+    // A label a spreadsheet would run as a formula (a name imported from a hostile file, say).
+    await db.insert(auditLogs).values({
+      action: "user.updated",
+      actorId: admin.user.id,
+      resourceType: "user",
+      resourceLabel: "=HYPERLINK(1)",
+      before: { name: "Old" },
+      after: { name: "New" },
+    });
+
+    const csv = await http()
+      .get("/api/audit/export?format=csv&action=user.updated")
+      .set(admin.auth)
+      .expect(200);
+    expect(csv.headers["content-type"]).toMatch(/text\/csv/);
+    expect(csv.headers["content-disposition"]).toMatch(
+      /attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"/,
+    );
+    const lines = csv.text.trim().split("\n");
+    expect(lines[0]).toBe(
+      "createdAt,action,actorEmail,impersonatorEmail,resourceType,resourceId,resourceLabel,ip,userAgent,diff",
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain("user.updated,admin@example.com,");
+    expect(lines[1]).toContain("'=HYPERLINK(1)");
+
+    const json = await http()
+      .get("/api/audit/export?format=json&search=HYPERLINK")
+      .set(admin.auth)
+      .expect(200);
+    expect((JSON.parse(json.text) as AuditEntry[]).map((entry) => entry.action)).toEqual([
+      "user.updated",
+    ]);
+    await http().get("/api/audit/export").set(viewer.auth).expect(403);
+    const exported = (await http().get("/api/audit?action=audit.exported").set(admin.auth))
+      .body as { items: AuditEntry[] };
+    expect(exported.items.map((entry) => entry.after)).toEqual([
+      { count: 1, format: "json" },
+      { count: 1, format: "csv" },
+    ]);
   });
 });
