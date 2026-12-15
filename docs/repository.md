@@ -21,7 +21,7 @@ gh repo edit DamTchorzewski/user-management-dashboard --description "Self-hosted
 gh repo edit DamTchorzewski/user-management-dashboard --add-topic nestjs,react,typescript,postgresql,drizzle-orm,zod,rbac,casl,audit-log,two-factor-authentication,admin-dashboard,user-management,tanstack-table,docker,self-hosted
 ```
 
-## Checklist: now (private)
+## Checklist: now
 
 - [ ] **1 Pull requests** (Settings → General → Pull Requests): tick _Allow merge commits_ (message: pull request
       title and description) and _Allow rebase merging_; untick _Allow squash merging_; leave _Automatically delete
