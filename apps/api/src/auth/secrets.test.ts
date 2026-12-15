@@ -13,7 +13,10 @@ describe("auth secrets", () => {
     const sealed = encrypt(keys.encryption, "JBSWY3DPEHPK3PXP");
     expect(decrypt(keys.encryption, sealed)).toBe("JBSWY3DPEHPK3PXP");
     const [iv, tag, data] = sealed.split(".");
-    const tampered = [iv, tag, `${data!.slice(0, -2)}AA`].join(".");
+    // Flip one bit of the ciphertext: always a real change, whatever the random IV produced.
+    const bytes = Buffer.from(data!, "base64url");
+    bytes[0]! ^= 1;
+    const tampered = [iv, tag, bytes.toString("base64url")].join(".");
     expect(() => decrypt(keys.encryption, tampered)).toThrow();
   });
 
