@@ -1,0 +1,5 @@
+# gitleaks findings checked by hand and known not to be secrets (fingerprint: commit:file:rule:line).
+# The character set the seed draws the first SuperAdmin's one-time password from, not a key.
+8049fb6c48b5a0ed5762dbae240f523edb957b54:apps/api/src/seed/seed.ts:generic-api-key:9
+# A deliberately weak password the integration test expects the API to refuse (400).
+7ca2ccccaa23dd22188722907da5223e48f393e5:apps/api/test/auth.it.test.ts:generic-api-key:297
