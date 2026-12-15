@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Rolegate (repository user-management-dashboard). The format follows [Keep a Changelog](https://keepachangelog.com) and the
+All notable changes to User Management Dashboard. The format follows [Keep a Changelog](https://keepachangelog.com) and the
 versions follow [SemVer](https://semver.org).
-## Unreleased
+## [1.0.0] - 2026-12-15
 
 ### Features
 
@@ -28,6 +28,7 @@ versions follow [SemVer](https://semver.org).
 - **api:** Disarm CSV formulas, use one-time links once and send Permissions-Policy
 - Use made-up sample names and readable sign-in failure reasons
 - **api:** Close two SSRF gaps in webhook delivery
+- **web:** Drop the duplicate passkey reason label
 
 ### Documentation
 
@@ -38,3 +39,10 @@ versions follow [SemVer](https://semver.org).
 - Describe the web dashboard and mark M4 done
 - List the built features and the first sign-in in the README
 - Record that the repository stays public before v1.0
+- Launch README with images, changelog, security review and status
+- Record the users.db history rewrite and plan the v1.1 features
+- Show Rolegate and the v1.1 features in the README and the plan
+- Record the GitHub About set on 2026-12-15
+- Drop the casl topic, the app does not use CASL
+- **readme:** Use the shared header with the icon, name, badges and hero GIF
+- **readme:** Put the icon next to the name
