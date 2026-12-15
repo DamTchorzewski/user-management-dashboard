@@ -150,6 +150,7 @@ describe("users API", () => {
         "id",
         "lastLoginAt",
         "name",
+        "passkeyCount",
         "role",
         "status",
         "twoFactorEnabled",

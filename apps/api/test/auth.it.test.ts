@@ -66,6 +66,7 @@ describe("auth API", () => {
       "users:write",
       "audit:read",
       "roles:manage",
+      "webhooks:manage",
     ]);
 
     const me = (await http().get("/api/auth/me").set(auth).expect(200)).body as Me;
