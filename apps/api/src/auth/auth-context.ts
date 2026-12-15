@@ -14,4 +14,6 @@ export interface AuthContext {
   sessionId: string | null;
   /** The SuperAdmin acting as `user`, when impersonating. */
   impersonatorId: string | null;
+  /** The personal access token of the request, when `method` is `token`. */
+  tokenId?: string;
 }

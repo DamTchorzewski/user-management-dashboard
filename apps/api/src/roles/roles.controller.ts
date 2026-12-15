@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+} from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -11,6 +21,8 @@ import {
   type RoleInfo,
   roleListSchema,
   roleSchema,
+  type Simulation,
+  simulationSchema,
   updateRoleSchema,
 } from "@umd/schemas";
 import { createZodDto, ZodSerializerDto } from "nestjs-zod";
@@ -22,6 +34,7 @@ class RoleDto extends createZodDto(roleSchema) {}
 class RoleListDto extends createZodDto(roleListSchema) {}
 class CreateRoleDto extends createZodDto(createRoleSchema) {}
 class UpdateRoleDto extends createZodDto(updateRoleSchema) {}
+class SimulationDto extends createZodDto(simulationSchema) {}
 
 @ApiTags("roles")
 @ApiBearerAuth()
@@ -35,6 +48,17 @@ export class RolesController {
   @ZodSerializerDto(RoleListDto)
   list(): Promise<RoleInfo[]> {
     return this.roles.list();
+  }
+
+  @Get("simulate/:userId")
+  @RequirePermissions("roles:manage")
+  @ApiOkResponse({
+    type: SimulationDto,
+    description: "What one user, and each of their tokens, may do.",
+  })
+  @ZodSerializerDto(SimulationDto)
+  simulate(@Param("userId", ParseUUIDPipe) userId: string): Promise<Simulation> {
+    return this.roles.simulate(userId);
   }
 
   @Post()

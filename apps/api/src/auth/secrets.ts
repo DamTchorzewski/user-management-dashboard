@@ -10,10 +10,11 @@ import { readFileSync } from "node:fs";
 import { Logger } from "@nestjs/common";
 import { type Env } from "../config/env.js";
 
-/** Keys derived from AUTH_SECRET: one signs the JWTs, one encrypts the TOTP secrets. */
+/** Keys derived from AUTH_SECRET: one signs the JWTs, one encrypts the TOTP secrets, one the webhook secrets. */
 export interface AuthKeys {
   jwt: Uint8Array;
   encryption: Buffer;
+  webhooks: Buffer;
 }
 
 export const AUTH_KEYS = Symbol("AUTH_KEYS");
@@ -34,7 +35,11 @@ export function loadAuthKeys(env: Env): AuthKeys {
   if (secret.length < 32) throw new Error("AUTH_SECRET must have at least 32 characters.");
   const derive = (info: string) =>
     Buffer.from(hkdfSync("sha256", secret, "user-management-dashboard", info, 32));
-  return { jwt: new Uint8Array(derive("jwt")), encryption: derive("totp-encryption") };
+  return {
+    jwt: new Uint8Array(derive("jwt")),
+    encryption: derive("totp-encryption"),
+    webhooks: derive("webhook-encryption"),
+  };
 }
 
 /** SHA-256 in hex: refresh tokens, links and access tokens are stored only this way. */

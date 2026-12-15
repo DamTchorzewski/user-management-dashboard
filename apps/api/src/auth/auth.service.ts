@@ -444,7 +444,7 @@ export class AuthService {
     }
   }
 
-  private assertNotLocked(user: UserRow | undefined): void {
+  assertNotLocked(user: UserRow | undefined): void {
     if (user?.lockedUntil && user.lockedUntil > new Date()) {
       const minutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60_000);
       throw new UnauthorizedException(
@@ -453,11 +453,7 @@ export class AuthService {
     }
   }
 
-  private async recordFailure(
-    email: string,
-    user: UserRow | undefined,
-    reason: string,
-  ): Promise<void> {
+  async recordFailure(email: string, user: UserRow | undefined, reason: string): Promise<void> {
     const context = requestContext();
     await this.db.transaction(async (tx) => {
       await tx.insert(loginAttempts).values({
@@ -493,7 +489,8 @@ export class AuthService {
     });
   }
 
-  private async startSession(user: UserRow): Promise<IssuedSession> {
+  /** Opens a session after a successful sign-in step; `method` is recorded as the reason of the attempt. */
+  async startSession(user: UserRow, method?: "passkey"): Promise<IssuedSession> {
     const refreshToken = randomToken();
     const context = requestContext();
     const now = new Date();
@@ -518,7 +515,7 @@ export class AuthService {
         ip: context.ip || null,
         userAgent: context.userAgent || null,
         success: true,
-        reason: user.totpEnabledAt ? "password_and_code" : "password",
+        reason: method ?? (user.totpEnabledAt ? "password_and_code" : "password"),
       });
       await this.audit.record(
         {

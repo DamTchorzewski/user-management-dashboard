@@ -170,3 +170,51 @@ export const passwordStrengthSchema = z
   .meta({ id: "PasswordStrength" });
 
 export type PasswordStrength = z.infer<typeof passwordStrengthSchema>;
+
+/** WebAuthn JSON from the browser or for it (SimpleWebAuthn checks the content). */
+const webAuthnJsonSchema = z.record(z.string(), z.unknown());
+
+export const passkeySchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    deviceType: z.enum(["singleDevice", "multiDevice"]),
+    backedUp: z.boolean().describe("Synced by a password manager or platform (multi-device)."),
+    transports: z.array(z.string()),
+    createdAt: isoDateTimeSchema,
+    lastUsedAt: isoDateTimeSchema.nullable(),
+  })
+  .meta({ id: "Passkey" });
+
+export type Passkey = z.infer<typeof passkeySchema>;
+
+export const passkeyListSchema = z.array(passkeySchema).meta({ id: "PasskeyList" });
+
+export const passkeyNameSchema = z
+  .string()
+  .trim()
+  .min(1, { message: "Enter a name." })
+  .max(60, { message: "Use at most 60 characters." });
+
+/** Options for `navigator.credentials.create()`/`get()` and a signed challenge to send back within 5 minutes. */
+export const passkeyOptionsSchema = z
+  .object({ challenge: z.string(), options: webAuthnJsonSchema })
+  .meta({ id: "PasskeyOptions" });
+
+export type PasskeyOptions = z.infer<typeof passkeyOptionsSchema>;
+
+export const registerPasskeySchema = z
+  .object({ challenge: z.string().min(1), name: passkeyNameSchema, response: webAuthnJsonSchema })
+  .meta({ id: "RegisterPasskey" });
+
+export type RegisterPasskey = z.infer<typeof registerPasskeySchema>;
+
+export const renamePasskeySchema = z
+  .object({ name: passkeyNameSchema })
+  .meta({ id: "RenamePasskey" });
+
+export const passkeyLoginSchema = z
+  .object({ challenge: z.string().min(1), response: webAuthnJsonSchema })
+  .meta({ id: "PasskeyLogin" });
+
+export type PasskeyLogin = z.infer<typeof passkeyLoginSchema>;

@@ -19,7 +19,10 @@ import {
 } from "@nestjs/swagger";
 import {
   type AccessToken,
+  type AccessTokenUse,
   type CreatedAccessToken,
+  type Passkey,
+  type PasskeyOptions,
   type Me,
   type RecoveryCodes,
   type Session,
@@ -31,7 +34,13 @@ import { AuditService } from "../audit/audit.service.js";
 import { type AuthContext } from "../auth/auth-context.js";
 import {
   AccessTokenListDto,
+  AccessTokenUseListDto,
   ChangePasswordDto,
+  PasskeyDto,
+  PasskeyListDto,
+  PasskeyOptionsDto,
+  RegisterPasskeyDto,
+  RenamePasskeyDto,
   CreateAccessTokenDto,
   CreatedAccessTokenDto,
   MeDto,
@@ -44,12 +53,13 @@ import {
 } from "../auth/auth.dto.js";
 import { AuthService } from "../auth/auth.service.js";
 import { CurrentAuth, SessionOnly } from "../auth/decorators.js";
+import { PasskeysService } from "../auth/passkeys.service.js";
 import { TwoFactorService } from "../auth/two-factor.service.js";
 import { DATABASE, type Database } from "../db/database.js";
 import { users } from "../db/schema.js";
 import { AccessTokensService } from "../tokens/access-tokens.service.js";
 
-/** The signed-in user's own account: profile, password, 2FA, sessions and access tokens. */
+/** The signed-in user's own account: profile, password, 2FA, passkeys, sessions and access tokens. */
 @ApiTags("account")
 @ApiBearerAuth()
 @SessionOnly()
@@ -59,6 +69,7 @@ export class AccountController {
     private readonly auth: AuthService,
     private readonly twoFactor: TwoFactorService,
     private readonly tokens: AccessTokensService,
+    private readonly passkeys: PasskeysService,
     private readonly audit: AuditService,
     @Inject(DATABASE) private readonly db: Database,
   ) {}
@@ -189,5 +200,64 @@ export class AccountController {
     @Param("id", ParseUUIDPipe) id: string,
   ): Promise<void> {
     await this.tokens.revoke(auth.user.id, id);
+  }
+
+  @Get("tokens/:id/uses")
+  @ApiOkResponse({
+    type: AccessTokenUseListDto,
+    description: "The last 100 requests, newest first.",
+  })
+  @ZodSerializerDto(AccessTokenUseListDto)
+  tokenUses(
+    @CurrentAuth() auth: AuthContext,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<AccessTokenUse[]> {
+    return this.tokens.uses(auth.user.id, id);
+  }
+
+  @Get("passkeys")
+  @ApiOkResponse({ type: PasskeyListDto })
+  @ZodSerializerDto(PasskeyListDto)
+  listPasskeys(@CurrentAuth() auth: AuthContext): Promise<Passkey[]> {
+    return this.passkeys.list(auth.user.id);
+  }
+
+  @Post("passkeys/options")
+  @HttpCode(200)
+  @ApiOkResponse({ type: PasskeyOptionsDto, description: "For navigator.credentials.create()." })
+  @ZodSerializerDto(PasskeyOptionsDto)
+  passkeyOptions(@CurrentAuth() auth: AuthContext): Promise<PasskeyOptions> {
+    return this.passkeys.registrationOptions(auth.user);
+  }
+
+  @Post("passkeys")
+  @ApiCreatedResponse({ type: PasskeyDto })
+  @ZodSerializerDto(PasskeyDto)
+  registerPasskey(
+    @CurrentAuth() auth: AuthContext,
+    @Body() body: RegisterPasskeyDto,
+  ): Promise<Passkey> {
+    return this.passkeys.register(auth.user.id, body);
+  }
+
+  @Patch("passkeys/:id")
+  @ApiOkResponse({ type: PasskeyDto })
+  @ZodSerializerDto(PasskeyDto)
+  renamePasskey(
+    @CurrentAuth() auth: AuthContext,
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() body: RenamePasskeyDto,
+  ): Promise<Passkey> {
+    return this.passkeys.rename(auth.user.id, id, body.name);
+  }
+
+  @Delete("passkeys/:id")
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  async removePasskey(
+    @CurrentAuth() auth: AuthContext,
+    @Param("id", ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.passkeys.remove(auth.user.id, id);
   }
 }

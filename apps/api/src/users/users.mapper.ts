@@ -10,6 +10,7 @@ export function toUser(row: UserRow): User {
     role: row.roleKey,
     status: row.status,
     twoFactorEnabled: row.totpEnabledAt !== null,
+    passkeyCount: row.passkeyCount,
     lastLoginAt: row.lastLoginAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
