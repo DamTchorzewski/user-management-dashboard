@@ -23,6 +23,13 @@ What works, what is left and what waits for the owner, per milestone of [plan.md
   `social-preview.png` (1280 × 640) for the GitHub setting.
 - **`CHANGELOG.md`** from the commits by git-cliff (`pnpm changelog`).
 
+## History rewrite (2026-12-15)
+
+The old `users.db` (an e-mail and a name, committed in 2025) was removed from the whole history: the history was
+rewritten and `main` and `develop` were force-pushed, so every commit id changed and `feat/launch` was deleted. Old
+commits may still be reachable on GitHub by id through the refs of old pull requests; only GitHub Support can purge
+those.
+
 ## Left before v1.0.0
 
 - The release itself: a release pull request `develop` → `main`, the version `1.0.0` in the `package.json` files, a
@@ -34,8 +41,6 @@ What works, what is left and what waits for the owner, per milestone of [plan.md
 ## Waiting for the owner
 
 - **The word for the release** (`v1.0.0`, see above).
-- **Old history**: commits from 2025 keep the old `users.db` with personal data (an e-mail and a name). Removing it
-  needs a history rewrite and a force push; nothing was rewritten.
 - **GitHub settings** from [repository.md](repository.md): pull request and ruleset settings, code security, labels;
   at the launch the social preview (`docs/images/social-preview.png`), Discussions, private vulnerability reporting,
   CodeQL, and the GHCR package made public.
