@@ -3,7 +3,7 @@
 # build.yml (without pushing) and release.yml (linux/amd64 + linux/arm64, pushed to GHCR).
 
 # 1. Build the schemas, the web app and the API, then copy the API with its production dependencies only.
-FROM node:22.24.0-trixie-slim AS build
+FROM node:26.14.0-trixie-slim AS build
 WORKDIR /src
 ENV HUSKY=0
 RUN corepack enable
@@ -24,7 +24,7 @@ RUN pnpm --filter @umd/schemas build \
     && cp -r apps/web/dist /out/apps/web-dist
 
 # 2. The runtime: Node, a non-root user, the API in apps/api and the web app next to it in apps/web/dist.
-FROM node:22.24.0-trixie-slim
+FROM node:26.14.0-trixie-slim
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="User Management Dashboard" \
       org.opencontainers.image.description="Self-hosted user management dashboard: invitations, roles and permissions, TOTP 2FA, audit log and CSV import/export." \
