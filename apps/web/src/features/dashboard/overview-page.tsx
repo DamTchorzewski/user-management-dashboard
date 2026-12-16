@@ -139,7 +139,13 @@ export function KpiCards({ stats }: { stats: StatsOverview }) {
     Math.max(0, users.total - signups.last30Days),
   );
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    // Phones: one row of cards that scrolls sideways; wider screens: a grid of two, then four.
+    <div
+      role="region"
+      aria-label="Key figures"
+      tabIndex={0}
+      className="-mx-4 grid snap-x snap-mandatory [scrollbar-width:none] auto-cols-[minmax(16rem,88%)] grid-flow-col gap-3 overflow-x-auto px-4 pb-1 *:snap-start sm:mx-0 sm:grid-flow-row sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
+    >
       <KpiCard
         label="Active users"
         value={numberFormat.format(users.active)}

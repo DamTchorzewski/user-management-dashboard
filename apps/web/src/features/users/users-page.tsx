@@ -666,7 +666,11 @@ export function UsersPage() {
 
       <UsersFigures />
 
-      <nav aria-label="User lists" className="flex flex-wrap gap-1 border-b">
+      {/* One row that scrolls sideways on a phone; the line under it is a shadow, so it is not clipped. */}
+      <nav
+        aria-label="User lists"
+        className="flex [scrollbar-width:none] gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]"
+      >
         {(
           [
             ["All users", []],
@@ -682,7 +686,7 @@ export function UsersPage() {
               aria-current={current ? "page" : undefined}
               onClick={() => setView({ status: [...status] })}
               className={cn(
-                "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
+                "shrink-0 border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap",
                 current
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground",
@@ -694,7 +698,7 @@ export function UsersPage() {
         })}
         <Link
           to="/roles"
-          className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="shrink-0 border-b-2 border-transparent px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
         >
           Role definitions
         </Link>
