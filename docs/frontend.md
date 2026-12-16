@@ -20,6 +20,9 @@ src/
 - Server state goes through TanStack Query; every response is parsed with the schema from `@umd/schemas`.
 - The users table keeps search, filters, sort, page, page size and hidden columns in the URL (`nuqs`), so a view can
   be bookmarked, shared and survives a reload. TanStack Table renders it; paging and sorting run on the server.
+- The top bar has one search (Ctrl K or ⌘K): Enter opens the users list filtered by the text. The users page shows
+  the overview's four key figures (`KpiCards`) above the table, and a "Permissions / scope" column read from the
+  roles.
 - A page a role cannot use is hidden from the navigation and shows "No access"; the API refuses it anyway.
 
 ## Design

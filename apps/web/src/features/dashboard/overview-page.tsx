@@ -128,6 +128,73 @@ function SignupChart({ daily }: { daily: StatsOverview["signups"]["daily"] }) {
   );
 }
 
+/** The four key figures: on the overview and above the users table. */
+export function KpiCards({ stats }: { stats: StatsOverview }) {
+  const { users, signups, failedLogins, security, audit } = stats;
+  const change = trend(signups.last30Days, signups.previous30Days);
+  const adoption =
+    security.activeUsers === 0 ? 0 : (security.protectedUsers / security.activeUsers) * 100;
+  const growth = cumulative(
+    signups.daily.map((day) => day.count),
+    Math.max(0, users.total - signups.last30Days),
+  );
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <KpiCard
+        label="Active users"
+        value={numberFormat.format(users.active)}
+        suffix={`/ ${numberFormat.format(users.total)}`}
+        trend={growth}
+      >
+        <span className={cn(change !== null && change >= 0 && "text-success")}>
+          {change === null
+            ? `${numberFormat.format(signups.last30Days)} new this month`
+            : `${change >= 0 ? "+" : ""}${change}% sign-ups month on month`}
+        </span>
+        <span>
+          {numberFormat.format(users.invited)} invited · {numberFormat.format(users.suspended)}{" "}
+          suspended
+        </span>
+      </KpiCard>
+      <KpiCard
+        label="Passkeys & 2FA adoption"
+        value={`${adoption.toFixed(1)}%`}
+        tone={adoption >= 80 ? "success" : "default"}
+      >
+        <span className="flex flex-wrap gap-1.5">
+          <Badge tone="success">
+            {numberFormat.format(security.passkeyUsers)} passkey
+            {security.passkeyUsers === 1 ? "" : "s"}
+          </Badge>
+          <Badge tone="accent">{numberFormat.format(security.twoFactorUsers)} TOTP</Badge>
+        </span>
+        <span>of {numberFormat.format(security.activeUsers)} active users</span>
+      </KpiCard>
+      <KpiCard
+        label="Failed sign-ins (24 h)"
+        value={numberFormat.format(failedLogins.last24Hours)}
+        tone={failedLogins.last24Hours > 0 ? "danger" : "success"}
+      >
+        <span>
+          {failedLogins.last24Hours === 0
+            ? "No failed attempts."
+            : "Accounts lock after 5 failures in a row."}
+        </span>
+      </KpiCard>
+      <KpiCard
+        label="Audit events (24 h)"
+        value={numberFormat.format(audit.last24Hours)}
+        suffix="events"
+        trend={audit.hourly.map((hour) => hour.count)}
+      >
+        <Link to="/audit" className="text-primary underline-offset-4 hover:underline">
+          Open the audit log
+        </Link>
+      </KpiCard>
+    </div>
+  );
+}
+
 function Stats() {
   const stats = useQuery({
     queryKey: ["stats"],
@@ -142,73 +209,15 @@ function Stats() {
   }
   if (stats.isError)
     return <Alert tone="error">The figures could not be loaded: {stats.error.message}</Alert>;
-  const { users, signups, roles, failedLogins, security, audit } = stats.data;
+  const { signups, roles, failedLogins } = stats.data;
   const change = trend(signups.last30Days, signups.previous30Days);
-  const adoption =
-    security.activeUsers === 0 ? 0 : (security.protectedUsers / security.activeUsers) * 100;
-  const growth = cumulative(
-    signups.daily.map((day) => day.count),
-    Math.max(0, users.total - signups.last30Days),
-  );
   const roleTotal = Math.max(
     1,
     roles.reduce((sum, role) => sum + role.count, 0),
   );
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard
-          label="Active users"
-          value={numberFormat.format(users.active)}
-          suffix={`/ ${numberFormat.format(users.total)}`}
-          trend={growth}
-        >
-          <span className={cn(change !== null && change >= 0 && "text-success")}>
-            {change === null
-              ? `${numberFormat.format(signups.last30Days)} new this month`
-              : `${change >= 0 ? "+" : ""}${change}% sign-ups month on month`}
-          </span>
-          <span>
-            {numberFormat.format(users.invited)} invited · {numberFormat.format(users.suspended)}{" "}
-            suspended
-          </span>
-        </KpiCard>
-        <KpiCard
-          label="Passkeys & 2FA adoption"
-          value={`${adoption.toFixed(1)}%`}
-          tone={adoption >= 80 ? "success" : "default"}
-        >
-          <span className="flex flex-wrap gap-1.5">
-            <Badge tone="success">
-              {numberFormat.format(security.passkeyUsers)} passkey
-              {security.passkeyUsers === 1 ? "" : "s"}
-            </Badge>
-            <Badge tone="accent">{numberFormat.format(security.twoFactorUsers)} TOTP</Badge>
-          </span>
-          <span>of {numberFormat.format(security.activeUsers)} active users</span>
-        </KpiCard>
-        <KpiCard
-          label="Failed sign-ins (24 h)"
-          value={numberFormat.format(failedLogins.last24Hours)}
-          tone={failedLogins.last24Hours > 0 ? "danger" : "success"}
-        >
-          <span>
-            {failedLogins.last24Hours === 0
-              ? "No failed attempts."
-              : "Accounts lock after 5 failures in a row."}
-          </span>
-        </KpiCard>
-        <KpiCard
-          label="Audit events (24 h)"
-          value={numberFormat.format(audit.last24Hours)}
-          suffix="events"
-          trend={audit.hourly.map((hour) => hour.count)}
-        >
-          <Link to="/audit" className="text-primary underline-offset-4 hover:underline">
-            Open the audit log
-          </Link>
-        </KpiCard>
-      </div>
+      <KpiCards stats={stats.data} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
