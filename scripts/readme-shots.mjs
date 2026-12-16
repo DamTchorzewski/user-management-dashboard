@@ -64,14 +64,17 @@ await device(desk, [
   [
     "desk-user",
     "/users",
-    (page) => page.getByRole("button", { name: "Activity of Maya Jansen" }).click(),
+    (page) => page.getByRole("link", { name: "Activity of Maya Jansen" }).click(),
   ],
   ["desk-roles", "/roles"],
   ["desk-audit", "/audit", (page) => page.getByText("Diff", { exact: true }).nth(4).click()],
+  ["desk-integrations", "/integrations"],
+  ["desk-account", "/account"],
 ]);
 await device(mob, [
   ["mob-overview", "/"],
   ["mob-users", "/users"],
   ["mob-roles", "/roles"],
+  ["mob-audit", "/audit"],
 ]);
 await browser.close();
