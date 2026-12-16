@@ -20,6 +20,8 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
+import { useQuery } from "@tanstack/react-query";
+import { statsOverviewSchema } from "@umd/schemas";
 import { DropdownMenu } from "radix-ui";
 import {
   ArrowDown,
@@ -42,7 +44,8 @@ import { Checkbox, Input, Label, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { toast } from "@/components/ui/toast";
 import { can, startImpersonation, useSession } from "@/features/auth/session";
-import { getAccessToken } from "@/lib/api";
+import { KpiCards } from "@/features/dashboard/overview-page";
+import { apiGet, getAccessToken } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog, EditUserDialog, grantableRoles, InviteDialog } from "./user-dialogs";
 import {
@@ -341,6 +344,15 @@ function BulkBar({
   );
 }
 
+/** The key figures above the table; nothing while they load or when they cannot be read. */
+function UsersFigures() {
+  const stats = useQuery({
+    queryKey: ["stats"],
+    queryFn: () => apiGet("/stats/overview", statsOverviewSchema),
+  });
+  return stats.data ? <KpiCards stats={stats.data} /> : null;
+}
+
 export function UsersPage() {
   const session = useSession();
   const navigate = useNavigate();
@@ -375,6 +387,10 @@ export function UsersPage() {
   const query = viewQuery(view);
   const roleNames = useMemo(
     () => new Map((roles.data ?? []).map((role) => [role.key, role.name])),
+    [roles.data],
+  );
+  const rolePermissions = useMemo(
+    () => new Map((roles.data ?? []).map((role) => [role.key, role.permissions])),
     [roles.data],
   );
   const me = session.status === "signed_in" ? session.me : null;
@@ -456,6 +472,23 @@ export function UsersPage() {
                   </Badge>
                 )}
                 {twoFactorEnabled && <Badge tone="accent">TOTP</Badge>}
+              </span>
+            );
+          },
+        }),
+        helper.display({
+          id: "permissions",
+          header: "Permissions / scope",
+          enableSorting: false,
+          cell: ({ row }) => {
+            const granted = rolePermissions.get(row.original.role) ?? [];
+            const shown = granted.slice(0, 3);
+            return (
+              <span className="block max-w-56 text-xs leading-5 text-muted-foreground">
+                {shown.join(", ") || "none"}
+                {granted.length > shown.length && (
+                  <span title={granted.join(", ")}> +{granted.length - shown.length} more</span>
+                )}
               </span>
             );
           },
@@ -548,7 +581,7 @@ export function UsersPage() {
       ]),
     // The mutation objects change identity on every render; their mutate functions are stable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [me, writer, manageable, roleNames, navigate],
+    [me, writer, manageable, roleNames, rolePermissions, navigate],
   );
 
   const table = useTable({
@@ -630,6 +663,8 @@ export function UsersPage() {
           </>
         }
       />
+
+      <UsersFigures />
 
       <nav aria-label="User lists" className="flex flex-wrap gap-1 border-b">
         {(

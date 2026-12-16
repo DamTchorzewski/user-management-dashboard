@@ -5,6 +5,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Search,
   ShieldCheck,
   ShieldHalf,
   UserCog,
@@ -12,6 +13,7 @@ import {
   UsersRound,
   Webhook,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,52 @@ function ImpersonationBanner({ name, email, by }: { name: string; email: string;
   );
 }
 
+/** One search in the top bar: Enter opens the users list filtered by the text (Ctrl K or ⌘K focuses it). */
+function GlobalSearch() {
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        input.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form
+      role="search"
+      className="relative hidden max-w-md flex-1 md:block"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const text = input.current?.value.trim() ?? "";
+        void navigate(text ? `/users?search=${encodeURIComponent(text)}` : "/users");
+      }}
+    >
+      <Search
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden
+      />
+      <input
+        ref={input}
+        type="search"
+        aria-label="Find a user"
+        aria-keyshortcuts="Control+K Meta+K"
+        placeholder="Find a user by name or e-mail…"
+        className="h-9 w-full rounded-lg border bg-background pr-16 pl-9 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      />
+      <kbd
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 text-[11px] text-muted-foreground"
+      >
+        Ctrl K
+      </kbd>
+    </form>
+  );
+}
+
 /** "All services operational" from /api/health, refreshed every 30 seconds. */
 function ServiceStatus() {
   const health = useHealth();
@@ -118,6 +166,7 @@ export function AppShell() {
         <span className="hidden rounded-md border px-2 py-0.5 text-xs text-muted-foreground md:inline">
           Self-hosted v{__APP_VERSION__}
         </span>
+        {can(me, "users:read") && <GlobalSearch />}
         <div className="ml-auto flex items-center gap-2 sm:gap-3">
           <ServiceStatus />
           {can(me, "users:write") && (

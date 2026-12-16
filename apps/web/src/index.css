@@ -34,7 +34,7 @@
 }
 
 .dark {
-  --background: oklch(0.155 0.03 264);
+  --background: oklch(0.14 0.03 266);
   --foreground: oklch(0.96 0.01 255);
   --card: oklch(0.195 0.035 264);
   --card-foreground: oklch(0.96 0.01 255);
