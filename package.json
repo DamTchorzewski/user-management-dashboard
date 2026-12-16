@@ -17,6 +17,8 @@
     "test": "pnpm --filter @umd/schemas build && pnpm -r test",
     "test:it": "pnpm --filter @umd/schemas build && pnpm --filter @umd/api test:it",
     "test:e2e": "pnpm --filter @umd/web test:e2e",
+    "readme:shots": "node scripts/readme-shots.mjs",
+    "readme:showcase": "node scripts/readme-showcase.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "build:image": "docker build -t ghcr.io/damtchorzewski/user-management-dashboard:dev .",
     "test:stack": "node scripts/stack-smoke.mjs",

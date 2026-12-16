@@ -18,9 +18,8 @@ What works, what is left and what waits for the owner, per milestone of [plan.md
 - **Security fixes** from the review: spreadsheet formulas disarmed in every CSV export, one-time links (reset,
   invitation) that cannot be used twice by parallel requests, a `Permissions-Policy` header.
 - **Sample data with made-up names** (no real person) and readable failure reasons on the overview.
-- **README images** from `tools/readme-images` (profile `user-management-dashboard`) against a local run with the
-  sample data: banner, `showcase.jpg`, `desktop-themes.jpg`, `mobile.jpg`, `hero.gif` (14.6 s) and
-  `social-preview.png` (1280 × 640) for the GitHub setting.
+- **README images** against a local run with the sample data: `showcase.gif` (laptop and phone, `pnpm readme:shots`
+  then `pnpm readme:showcase`) and `social-preview.png` (1280 × 640) for the GitHub setting.
 - **`CHANGELOG.md`** from the commits by git-cliff (`pnpm changelog`).
 
 ## History rewrite (2026-12-15)

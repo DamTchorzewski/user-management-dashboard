@@ -13,9 +13,7 @@ Invite people by e-mail, give them roles checked on the server and in the UI, si
   <a href="https://github.com/DamTchorzewski/user-management-dashboard/pkgs/container/user-management-dashboard"><img alt="docker ghcr.io" src="https://img.shields.io/badge/docker-ghcr.io-4f46e5?style=flat"></a>
 </p>
 
-<p align="center">
-  <img src="docs/images/hero.gif" alt="The overview, then the users table: a search, a status filter, three users selected and moved to the Manager role, the audit log diff panel and the role matrix" width="860">
-</p>
+<p align="center"><img src="docs/images/showcase.gif" alt="Rolegate on a laptop and a phone: the overview, users, the role matrix, the audit log, API keys and webhooks, and passkeys" width="100%"></p>
 
 > **Status:** feature-complete for `v1.0.0` on `develop` (2026-12-15), rebuilt from the older Express + SQLite
 > `User-management-app`. The release waits for the owner's settings and word; see [docs/status.md](docs/status.md).
@@ -88,17 +86,6 @@ team, and a readable reference for a modern full-stack TypeScript project.
 | Hosting  | Docker image on GHCR (`linux/amd64`, `linux/arm64`), docker compose                       |
 
 Code, commits and documentation are in English.
-
-## Screenshots
-
-<p align="center">
-  <img src="docs/images/desktop-themes.jpg" alt="The users table in the light theme and the overview in the dark theme" width="100%">
-</p>
-<p align="center">
-  <img src="docs/images/mobile.jpg" alt="Four phones: the overview, the users list, the audit log in the dark theme and the roles" width="100%">
-</p>
-
-The shots are a local run with the sample data of the seed (made-up people on `sample.example.com`).
 
 ## Development
 
@@ -183,9 +170,10 @@ Contributions are welcome: read [.github/CONTRIBUTING.md](.github/CONTRIBUTING.m
 ## License
 
 [MIT](LICENSE), © 2025 DamReboot IT Damian Chabracki.
+
 ---
 
-<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a></p>
+<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a><a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/license-dark.svg"><img src="docs/images/damreboot/license-light.svg" alt="MIT License" height="36"></picture></a><a href="https://github.com/DamTchorzewski/user-management-dashboard/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/version-dark.svg"><img src="docs/images/damreboot/version-light.svg" alt="Latest release v1.0.1" height="36"></picture></a></p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/engineered-dark.svg"><img src="docs/images/damreboot/engineered-light.svg" alt="" height="33" align="middle"></picture> Engineered by <b>Damian Chabracki</b> (DamReboot IT)
